@@ -2,8 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Space_Grotesk, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
-import type { Lang } from '@/lib/i18n'
-import { SUPPORTED_LANGS, useTranslation } from '@/lib/i18n'
+import { LanguageProvider } from '@/lib/language-context'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -16,26 +15,10 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains',
 })
 
-// Extract lang from the first path segment
-function getLangFromPath(pathname?: string): Lang {
-  if (!pathname) return 'en'
-  const seg = pathname.split('/')[1]
-  return SUPPORTED_LANGS.includes(seg as Lang) ? (seg as Lang) : 'en'
-}
-
-interface RootLayoutProps {
-  children: React.ReactNode
-  params: Promise<Record<string, string>>
-}
-
-export async function generateMetadata({ params }: { params: Promise<Record<string, string>> }): Promise<Metadata> {
-  const p = await params
-  const lang = (SUPPORTED_LANGS.includes(p.lang as Lang) ? p.lang : 'en') as Lang
-  const t = useTranslation(lang)
-  return {
-    title: t.meta.title,
-    description: t.meta.description,
-  }
+export const metadata: Metadata = {
+  title: 'HTTP Status Codes — Interactive Reference',
+  description:
+    'Learn HTTP status codes with animated request/response diagrams, real-world scenarios, and code examples.',
 }
 
 export const viewport: Viewport = {
@@ -43,14 +26,16 @@ export const viewport: Viewport = {
   themeColor: '#090b10',
 }
 
-export default async function RootLayout({ children, params }: RootLayoutProps) {
-  const p = await params
-  const lang = (SUPPORTED_LANGS.includes(p.lang as Lang) ? p.lang : 'en') as Lang
-
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang={lang} className="bg-background">
+    // lang="en" is the SSR default; LanguageProvider syncs it client-side via document.documentElement.lang
+    <html lang="en" className="bg-background">
       <body className={`${spaceGrotesk.className} ${jetbrainsMono.variable} antialiased`}>
-        {children}
+        <LanguageProvider>
+          {children}
+        </LanguageProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
