@@ -1,0 +1,178 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* HTTP Status family accent colors */
+  --color-status-1xx: var(--status-1xx);
+  --color-status-2xx: var(--status-2xx);
+  --color-status-3xx: var(--status-3xx);
+  --color-status-4xx: var(--status-4xx);
+  --color-status-5xx: var(--status-5xx);
+
+  --font-sans: 'Space Grotesk', 'Space Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+}
+
+/* Override shadcn nova light defaults + force dark palette in :root */
+:root,
+:root:not(.light) {
+  color-scheme: dark;
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+
+  /* Base palette — dark technical aesthetic */
+  --background: #090b10;
+  --foreground: #e8ecf4;
+  --card: #0f1218;
+  --card-foreground: #e8ecf4;
+  --popover: #0f1218;
+  --popover-foreground: #e8ecf4;
+
+  --primary: #5b8dee;
+  --primary-foreground: #090b10;
+  --secondary: #161b26;
+  --secondary-foreground: #a0aec0;
+  --muted: #161b26;
+  --muted-foreground: #5a6a80;
+  --accent: #1e2638;
+  --accent-foreground: #e8ecf4;
+  --destructive: #f05252;
+
+  --border: #1e2638;
+  --input: #1a2030;
+  --ring: #5b8dee;
+
+  --radius: 0.625rem;
+
+  /* Status family colors */
+  --status-1xx: #7c6af7;
+  --status-2xx: #22c55e;
+  --status-3xx: #f59e0b;
+  --status-4xx: #f97316;
+  --status-5xx: #ef4444;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+/* Animations */
+@keyframes packet-travel {
+  0% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(var(--travel-dist, 200px)); opacity: 0.2; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes slide-up-fade {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes progress-bar {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes bounce-x {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes data-stream {
+  0% { opacity: 0; transform: translateY(-4px); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(4px); }
+}
+
+.animate-slide-up { animation: slide-up-fade 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.1) both; }
+.animate-slide-in-right { animation: slide-in-right 0.35s ease both; }
+.animate-pulse-ring { animation: pulse-ring 1.4s ease-out infinite; }
+.animate-spin-slow { animation: spin-slow 3s linear infinite; }
+.animate-blink { animation: blink-cursor 1s step-end infinite; }
+.animate-bounce-x { animation: bounce-x 1s ease-in-out infinite; }
+.animate-data-stream { animation: data-stream 2s ease infinite; }
+
+/* Stagger delays */
+.delay-75 { animation-delay: 75ms; }
+.delay-150 { animation-delay: 150ms; }
+.delay-225 { animation-delay: 225ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-600 { animation-delay: 600ms; }
+.delay-700 { animation-delay: 700ms; }
+.delay-800 { animation-delay: 800ms; }
+.delay-900 { animation-delay: 900ms; }
+
+/* Code highlight */
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
