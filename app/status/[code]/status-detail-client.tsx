@@ -2,12 +2,14 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   type HttpStatusCode,
   type StatusFamily_,
   getFamilyColor,
   HTTP_STATUS_CODES,
+  getLocalizedStatus,
+  getLocalizedFamily,
 } from '@/lib/http-status-data'
 import { useTranslation } from '@/lib/i18n'
 import { useLanguage } from '@/lib/language-context'
@@ -47,17 +49,23 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
 }
 
 export function StatusDetailClient({
-  status,
+  status: initialStatus,
   color,
-  familyMeta,
-  prev,
-  next,
-  allCodes,
+  familyMeta: initialFamilyMeta,
+  prev: initialPrev,
+  next: initialNext,
+  allCodes: initialAllCodes,
 }: StatusDetailClientProps) {
   const router = useRouter()
   const { lang } = useLanguage()
   const t = useTranslation(lang)
   const [activeTab, setActiveTab] = useState<Tab>('overview')
+
+  const status = useMemo(() => getLocalizedStatus(initialStatus, lang), [initialStatus, lang])
+  const familyMeta = useMemo(() => getLocalizedFamily(initialFamilyMeta, lang), [initialFamilyMeta, lang])
+  const prev = useMemo(() => initialPrev ? getLocalizedStatus(initialPrev, lang) : null, [initialPrev, lang])
+  const next = useMemo(() => initialNext ? getLocalizedStatus(initialNext, lang) : null, [initialNext, lang])
+  const allCodes = useMemo(() => initialAllCodes.map((c) => getLocalizedStatus(c, lang)), [initialAllCodes, lang])
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'overview', label: t.detail.tabs.overview, icon: <Lightbulb size={13} /> },

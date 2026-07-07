@@ -1,3 +1,5 @@
+import { type Lang } from './i18n'
+
 export type StatusFamily = '1xx' | '2xx' | '3xx' | '4xx' | '5xx'
 
 export interface HttpStatusCode {
@@ -752,3 +754,321 @@ export function getFamilyColor(family: StatusFamily): string {
 export function getFamilyMeta(family: StatusFamily) {
   return STATUS_FAMILIES.find((f) => f.id === family)!
 }
+
+export const FAMILY_TRANSLATIONS: Record<Lang, Record<StatusFamily, { label: string; description: string }>> = {
+  en: {
+    '1xx': { label: 'Informational', description: 'Request received, processing continues' },
+    '2xx': { label: 'Success', description: 'Request was successfully received and processed' },
+    '3xx': { label: 'Redirection', description: 'Further action needed to complete the request' },
+    '4xx': { label: 'Client Error', description: 'The request contains bad syntax or cannot be fulfilled' },
+    '5xx': { label: 'Server Error', description: 'The server failed to fulfill an apparently valid request' },
+  },
+  es: {
+    '1xx': { label: 'Informativo', description: 'Petición recibida, el procesamiento continúa' },
+    '2xx': { label: 'Éxito', description: 'La petición fue recibida y procesada con éxito' },
+    '3xx': { label: 'Redirección', description: 'Se necesita una acción adicional para completar la petición' },
+    '4xx': { label: 'Error del Cliente', description: 'La petición contiene una sintaxis incorrecta o no se puede cumplir' },
+    '5xx': { label: 'Error del Servidor', description: 'El servidor falló al cumplir una petición aparentemente válida' },
+  }
+}
+
+export const STATUS_TRANSLATIONS: Record<Lang, Record<number, Partial<HttpStatusCode>>> = {
+  en: {},
+  es: {
+    100: {
+      name: 'Continue',
+      tagline: 'Sigue adelante, estoy listo',
+      description: 'El servidor ha recibido las cabeceras de la petición y el cliente debe proceder a enviar el cuerpo de la petición. Se utiliza cuando los clientes envían una cabecera "Expect: 100-continue" para comprobar si el servidor aceptará la petición antes de enviar una carga útil grande.',
+      scenario: 'Un cliente quiere subir un archivo de 50 MB. Antes de enviar todos esos datos, envía primero las cabeceras y pregunta "¿estás listo?". El servidor responde 100 Continue indicando "sí, envíalo".',
+      useCase: 'Subidas de archivos grandes, comprobación de la capacidad del servidor antes de la transmisión',
+      tips: [
+        'Solo se utiliza con HTTP/1.1 y la cabecera Expect',
+        'Evita desperdiciar ancho de banda enviando un cuerpo grande a un servidor que lo rechazaría',
+        'Después de recibir el 100, el cliente envía el cuerpo real',
+      ]
+    },
+    101: {
+      name: 'Switching Protocols',
+      tagline: 'Actualizando la conexión',
+      description: 'El servidor está cambiando de protocolo según lo solicitado por el cliente a través de la cabecera Upgrade. Se utiliza comúnmente para actualizar una conexión HTTP a WebSocket para una comunicación bidireccional en tiempo real.',
+      scenario: 'Una aplicación de chat necesita mensajería en tiempo real. El cliente solicita una actualización de HTTP a WebSocket. El servidor confirma con un 101 y comienza la conexión persistente.',
+      useCase: 'Conexiones WebSocket, aplicaciones en tiempo real, sistemas de chat',
+      tips: [
+        'El caso de uso más común es la actualización de HTTP a WebSocket',
+        'Después de esta respuesta, el protocolo HTTP ya no se utiliza',
+        'La conexión se convierte en un canal WebSocket dúplex completo',
+      ]
+    },
+    103: {
+      name: 'Early Hints',
+      tagline: 'Precarga mientras termino de pensar',
+      description: 'Permite al servidor enviar cabeceras de respuesta preliminares mientras aún prepara la respuesta final. El navegador puede empezar a precargar recursos (CSS, JS, fuentes) de inmediato, reduciendo el tiempo de carga percibido.',
+      scenario: 'Mientras el servidor genera una página HTML dinámica, ya sabe qué archivos CSS y JS serán necesarios. Envía un 103 con indicaciones de precarga para que el navegador obtenga los recursos en paralelo.',
+      useCase: 'Optimización del rendimiento, respuestas de borde de CDN, páginas SSR',
+      tips: [
+        'Mejora significativamente las métricas Core Web Vitals (LCP)',
+        'Soportado por navegadores modernos y CDNs como Cloudflare',
+        'La respuesta final 200 sigue después de que el servidor termina de procesar',
+      ]
+    },
+    200: {
+      name: 'OK',
+      tagline: 'Todo salió perfectamente',
+      description: 'La respuesta de éxito más común. La petición ha tenido éxito. El significado de la respuesta depende del método HTTP: GET devuelve el recurso, POST devuelve el resultado de la acción, PUT/PATCH devuelve el recurso actualizado.',
+      scenario: 'Un usuario solicita los datos de su perfil. El servidor encuentra al usuario, construye la respuesta JSON y la devuelve con un estado 200 OK.',
+      useCase: 'Obtención de recursos, envíos de formularios exitosos, respuestas de API',
+      tips: [
+        'La respuesta universal de "funcionó"',
+        'Para GET: incluye el recurso en el cuerpo',
+        'Para POST: puede incluir el recurso creado o una confirmación',
+      ]
+    },
+    201: {
+      name: 'Created',
+      tagline: 'Recurso creado con éxito',
+      description: 'La petición se ha cumplido y se ha creado un nuevo recurso. La cabecera Location suele apuntar a la URL del nuevo recurso creado. Se utiliza en respuesta a peticiones POST o PUT.',
+      scenario: 'Un usuario registra una cuenta. La API crea el usuario en la base de datos y devuelve 201 con el perfil del nuevo usuario y una cabecera Location que apunta a su URL de perfil.',
+      useCase: 'Registro de usuarios, creación de publicaciones, adición de elementos a una base de datos',
+      tips: [
+        'Siempre incluye una cabecera Location que apunte al nuevo recurso',
+        'El cuerpo debe contener el recurso recién creado',
+        'Más específico que 200 — comunica claramente que algo fue creado',
+      ]
+    },
+    204: {
+      name: 'No Content',
+      tagline: 'Hecho, pero sin nada que devolver',
+      description: 'El servidor procesó con éxito la petición pero no devuelve ningún contenido. Es común para operaciones DELETE o actualizaciones donde no se necesita un cuerpo de respuesta.',
+      scenario: 'Un usuario elimina una tarea de su lista. El servidor la elimina de la base de datos y confirma el éxito con un 204 — no se necesita cuerpo, el cliente simplemente elimina el elemento de la interfaz de usuario.',
+      useCase: 'Eliminación de recursos, actualización sin necesidad de un cuerpo de respuesta',
+      tips: [
+        'La respuesta NO DEBE incluir un cuerpo de mensaje',
+        'Ideal para DELETE, PATCH o PUT cuando no es necesario devolver datos',
+        'El navegador/cliente no debe navegar fuera o actualizar el documento',
+      ]
+    },
+    206: {
+      name: 'Partial Content',
+      tagline: 'Aquí está la parte que solicitaste',
+      description: 'El servidor está entregando solo una parte del recurso debido a una cabecera Range enviada por el cliente. Se utiliza para descargas reanudables y streaming de video.',
+      scenario: 'Un reproductor de video solicita los bytes 0-999999 de un archivo de película para iniciar la reproducción de inmediato mientras almacena en búfer el resto. El servidor devuelve solo esa parte con un 206.',
+      useCase: 'Streaming de video, descargas de archivos reanudables, respuestas por partes',
+      tips: [
+        'La cabecera Content-Range especifica el rango y el tamaño total',
+        'Permite descargas reanudables — si se interrumpe, continúa desde donde lo dejaste',
+        'Las plataformas de streaming utilizan esto para el avance y retroceso de video',
+      ]
+    },
+    301: {
+      name: 'Moved Permanently',
+      tagline: 'Esta página se ha movido para siempre',
+      description: 'El recurso se ha movido permanentemente a una nueva URL. Los motores de búsqueda actualizan sus índices. Los navegadores almacenan en caché esta redirección e irán directamente a la nueva URL en visitas futuras.',
+      scenario: 'Una empresa migra de HTTP a HTTPS. Todas las URLs antiguas de HTTP devuelven un 301 redirigiendo a HTTPS. Google actualiza su índice para apuntar a las nuevas URLs seguras.',
+      useCase: 'Migraciones de dominio, HTTP a HTTPS, reestructuración de URLs, redirecciones SEO',
+      tips: [
+        'Redirección segura para SEO — pasa la "autoridad" a la nueva URL',
+        'Los navegadores almacenan esto en caché permanentemente (hasta que se borre la caché)',
+        'Se utiliza para migraciones de dominio, actualizaciones a HTTPS y reestructuraciones de URL',
+      ]
+    },
+    302: {
+      name: 'Found',
+      tagline: 'Temporalmente por aquí',
+      description: 'El recurso se encuentra temporalmente en una URL diferente. A diferencia de un 301, esta redirección no es almacenada en caché por los navegadores. La URL original debe utilizarse para futuras peticiones.',
+      scenario: 'Después de que un usuario inicia sesión con éxito, el servidor devuelve un 302 redirigiéndolo a su panel de control. Esta es una redirección temporal después del inicio de sesión, no un movimiento permanente.',
+      useCase: 'Redirecciones después del inicio de sesión, patrón PRG, pruebas A/B, modo de mantenimiento',
+      tips: [
+        'NO es almacenado en caché por los navegadores — los clientes vuelven a solicitar la URL original la próxima vez',
+        'Comúnmente utilizado en el patrón Post/Redirect/Get (PRG)',
+        'No transfiere la autoridad SEO a diferencia del 301',
+      ]
+    },
+    304: {
+      name: 'Not Modified',
+      tagline: 'Ya tienes la última versión',
+      description: 'El recurso no ha sido modificado desde la versión especificada en las cabeceras de la petición (If-Modified-Since o If-None-Match). El cliente debe utilizar su versión almacenada en caché.',
+      scenario: 'Un navegador tiene un archivo CSS en caché desde ayer. Pregunta "¿ha cambiado esto desde ayer?". El servidor comprueba y responde 304 — ahorra ancho de banda, usa tu caché.',
+      useCase: 'Caché del navegador, optimización de CDN, peticiones condicionales',
+      tips: [
+        'No se envía cuerpo de respuesta — ese es el punto, ahorrar ancho de banda',
+        'Funciona con las cabeceras ETag o Last-Modified para la validación de caché',
+        'Crítico para el rendimiento web y para reducir la carga del servidor',
+      ]
+    },
+    307: {
+      name: 'Temporary Redirect',
+      tagline: 'Mismo método, nueva dirección temporal',
+      description: 'Similar a 302, pero garantiza que el método HTTP se conserve. Si una petición POST recibe un 307, el cliente envía un POST a la nueva URL (not a GET). Introducido para solucionar el comportamiento ambiguo de 302.',
+      scenario: 'Un endpoint de la API de pagos se movió temporalmente por mantenimiento. Un POST a /pay devuelve 307 a /v2/pay — el cliente vuelve a enviar el POST con los mismos datos de pago.',
+      useCase: 'Versiones de API, cambios temporales de endpoints, enrutamiento de microservicios',
+      tips: [
+        'Se conserva el método — POST sigue siendo POST, GET sigue siendo GET',
+        'El 302 a menudo cambiaba incorrectamente POST a GET en navegadores antiguos',
+        '307 es la redirección temporal "correcta" para métodos que no son GET',
+      ]
+    },
+    400: {
+      name: 'Bad Request',
+      tagline: 'Tu petición está mal formada',
+      description: 'El servidor no puede procesar la petición debido a un error del cliente (por ejemplo, sintaxis mal formada, encuadre de mensaje de petición no válido o enrutamiento de petición engañoso). Es culpa del cliente.',
+      scenario: 'Un cliente envía un JSON al que le falta un campo requerido. El servidor valida la carga útil, la encuentra no válida y devuelve un 400 con una descripción de lo que salió mal.',
+      useCase: 'Errores de validación de formularios, JSON mal formado, campos requeridos faltantes',
+      tips: [
+        'Siempre incluye un cuerpo de error descriptivo que explique qué está mal',
+        'Incluye errores de validación a nivel de campo cuando sea posible',
+        'Causas comunes: campos faltantes, tipos de datos incorrectos, JSON inválido',
+      ]
+    },
+    401: {
+      name: 'Unauthorized',
+      tagline: '¿Quién eres? Por favor identifícate',
+      description: 'La petición requiere autenticación pero el cliente no ha proporcionado credenciales válidas (o no ha proporcionado ninguna). A pesar del nombre "Unauthorized" (No Autorizado), realmente significa "Unauthenticated" (No Autenticado) — la identidad del cliente es desconocida.',
+      scenario: 'Un usuario intenta acceder a su página de perfil sin haber iniciado sesión. La API devuelve 401 con una cabecera WWW-Authenticate que le indica al cliente cómo autenticarse.',
+      useCase: 'Endpoints de API protegidos, páginas que requieren inicio de sesión, sesiones expiradas',
+      tips: [
+        'Incluye la cabecera WWW-Authenticate para indicar a los clientes cómo autenticarse',
+        'Diferente de 403 Forbidden — aquí, el cliente no está identificado',
+        'El cliente debe volver a realizar la petición después de autenticarse',
+      ]
+    },
+    403: {
+      name: 'Forbidden',
+      tagline: 'Sé quién eres, pero no tienes permiso',
+      description: 'El cliente está autenticado pero no tiene permiso para acceder al recurso solicitado. A diferencia de un 401, volver a autenticarse no servirá de nada — el servidor entendió la petición pero se niega a autorizarla.',
+      scenario: 'Un usuario normal intenta acceder a un panel de administración. El servidor sabe quién es (ha iniciado sesión) pero no tiene el rol de administrador — acceso denegado.',
+      useCase: 'Control de acceso basado en roles, áreas exclusivas de administración, recursos privados',
+      tips: [
+        'El cliente SÍ está autenticado pero carece de autorización',
+        'Volver a enviar la petición no servirá — se necesita una cuenta/rol diferente',
+        'A veces los servidores devuelven 404 para ocultar la existencia del recurso',
+      ]
+    },
+    404: {
+      name: 'Not Found',
+      tagline: 'No hay nada aquí, nunca lo hubo',
+      description: 'El servidor no puede encontrar el recurso solicitado. La URL no corresponde a nada en el servidor. Puede ser permanente (el recurso nunca existió) o temporal (se eliminó temporalmente).',
+      scenario: 'Un usuario hace clic en una publicación de blog que fue eliminada. El servidor busca la publicación, no la encuentra y devuelve un 404. El cliente debe mostrar una interfaz de usuario útil de "no encontrado".',
+      useCase: 'Recursos eliminados, errores tipográficos en las URLs, contenido retirado',
+      tips: [
+        'El código de error más universalmente reconocido',
+        'Incluye un mensaje útil y quizás sugiere alternativas',
+        'Registra estos errores para detectar enlaces rotos o llamadas a la API inválidas',
+      ]
+    },
+    405: {
+      name: 'Method Not Allowed',
+      tagline: 'Método incorrecto para este endpoint',
+      description: 'El método HTTP utilizado no está permitido para el recurso solicitado. El servidor debe devolver una cabecera Allow que enumere los métodos admitidos.',
+      scenario: 'Un cliente envía una petición DELETE a un endpoint que solo admite GET y POST. El servidor la rechaza con un 405 e indica qué métodos están realmente permitidos.',
+      useCase: 'Endpoints de solo lectura, cumplimiento de convenciones REST, seguridad de APIs',
+      tips: [
+        'Debe incluir la cabecera Allow con los métodos permitidos',
+        'Error común: enviar PUT a un endpoint de solo lectura',
+        'Algunas APIs REST usan esto para imponer restricciones de CRUD',
+      ]
+    },
+    418: {
+      name: "I'm a Teapot",
+      tagline: 'Un clásico huevo de pascua de internet',
+      description: 'Cualquier intento de preparar café con una tetera debería dar como resultado el código de error 418 Soy una tetera. Definido en la RFC 2324 como una broma del Día de los Inocentes de abril de 1998, pero preservado como parte de la especificación HTTP.',
+      scenario: 'Un desarrollador agrega un divertido huevo de pascua a su API. Cuando alguien intenta preparar café, el servidor declara con orgullo su identidad como una tetera y se niega.',
+      useCase: 'Huevos de pascua, humor de desarrolladores, respuestas divertidas de API',
+      tips: [
+        'Definido en la RFC 2324 (Hyper Text Coffee Pot Control Protocol)',
+        'A pesar de ser una broma, forma parte de la especificación oficial de HTTP',
+        'Google utiliza esto en su página de inicio como un huevo de pascua',
+      ]
+    },
+    422: {
+      name: 'Unprocessable Entity',
+      tagline: 'Sintaxis válida, semántica inválida',
+      description: 'La petición está bien formada (JSON/XML válido) pero contiene errores semánticos que impiden al servidor procesarla. Los datos son estructuralmente correctos pero lógicamente inválidos.',
+      scenario: 'Un usuario envía un formulario con un JSON válido pero con un correo electrónico que ya existe en la base de datos. La estructura es correcta pero la lógica de negocio la rechaza.',
+      useCase: 'Registro de correo electrónico duplicado, violaciones de reglas de negocio, validación semántica',
+      tips: [
+        'La sintaxis es válida (a diferencia del 400) pero la semántica es incorrecta',
+        'Preferido por las APIs modernas sobre el 400 para errores de validación',
+        'Siempre incluye detalles de error a nivel de campo',
+      ]
+    },
+    429: {
+      name: 'Too Many Requests',
+      tagline: 'Desacelera, estás siendo limitado',
+      description: 'El usuario ha enviado demasiadas peticiones en un período de tiempo determinado. Se utiliza para implementar límites de velocidad y proteger las APIs de abusos. La respuesta debe incluir cuánto tiempo esperar antes de reintentar.',
+      scenario: 'Un cliente de API realiza 1000 peticiones por minuto cuando el límite es de 100. Después de la petición 100, la API responde con un 429 y una cabecera Retry-After.',
+      useCase: 'Limitación de velocidad de API, protección contra DDoS, políticas de uso justo',
+      tips: [
+        'Incluye la cabecera Retry-After con los segundos a esperar',
+        'Añade cabeceras X-RateLimit-* para mostrar las cuotas de forma proactiva',
+        'Implementa un retroceso exponencial (exponential backoff) en el código de tu cliente',
+      ]
+    },
+    500: {
+      name: 'Internal Server Error',
+      tagline: 'Algo se rompió por nuestro lado',
+      description: 'Un error genérico en el servidor que indica que algo salió mal y el servidor no sabe cómo manejarlo de manera más específica. Suele ser causado por excepciones no controladas, fallos del sistema o estados inesperados.',
+      scenario: 'Una consulta a la base de datos lanza una excepción que no fue capturada. El manejador de errores global la captura y devuelve un 500. El cliente puede reintentar — no es su culpa.',
+      useCase: 'Excepciones no manejadas, errores de base de datos, estado inesperado del servidor',
+      tips: [
+        'Nunca expongas trazas de pila (stack traces) o detalles internos a los clientes',
+        'Registra el error completo en el servidor con un requestId para depuración',
+        'Incluye un requestId para que los usuarios puedan reportar problemas con precisión',
+      ]
+    },
+    502: {
+      name: 'Bad Gateway',
+      tagline: 'El servidor ascendente devolvió basura',
+      description: 'Un servidor que actúa como puerta de enlace o proxy recibió una respuesta no válida del servidor ascendente. El proxy funciona, pero el backend con el que se comunica no responde correctamente.',
+      scenario: 'Un proxy inverso Nginx recibe una petición pero la aplicación backend Node.js devuelve un HTTP mal formado. Nginx no puede reenviar una respuesta válida y devuelve un 502.',
+      useCase: 'Configuraciones de proxy, balanceadores de carga, fallos de microservicios',
+      tips: [
+        'Revisa los logs del servicio backend — normalmente se está cayendo o devolviendo HTTP inválido',
+        'Común durante despliegues cuando el nuevo servidor aún no ha arrancado',
+        'Diferente de 503: el proxy sí recibió una respuesta, pero fue mala',
+      ]
+    },
+    503: {
+      name: 'Service Unavailable',
+      tagline: 'Fuera de servicio por mantenimiento o sobrecarga',
+      description: 'El servidor no puede manejar la petición temporalmente, generalmente debido a mantenimiento o sobrecarga. Incluye una cabecera Retry-After si se espera que el tiempo de inactividad sea breve.',
+      scenario: 'El servidor está en mantenimiento programado a las 2 AM. Todas las peticiones devuelven 503 con una cabecera Retry-After que indica cuándo se reanudará el servicio.',
+      useCase: 'Ventanas de mantenimiento, sobrecarga del servidor, patrón de interruptor (circuit breaker)',
+      tips: [
+        'Incluye Retry-After para indicar a los clientes cuándo reintentar',
+        'Utilízalo para ventanas de mantenimiento programadas',
+        'Almacenable en caché correctamente (a diferencia de 500) — las CDNs pueden almacenar la página de error',
+      ]
+    },
+    504: {
+      name: 'Gateway Timeout',
+      tagline: 'El servidor ascendente tardó demasiado',
+      description: 'Una pasarela o proxy no recibió una respuesta a tiempo de un servidor ascendente. El proxy dejó de esperar. La petición puede o no haber sido procesada por el backend.',
+      scenario: 'Una puerta de enlace de API espera hasta 30 segundos a un microservicio. El microservicio está atascado en una consulta lenta de base de datos. Después de 30 segundos, la puerta de enlace devuelve un 504.',
+      useCase: 'Microservicios lentos, cálculos pesados, problemas de red entre servicios',
+      tips: [
+        'Verifica el rendimiento del servicio ascendente y los tiempos de espera (timeouts)',
+        'Considera el procesamiento asíncrono para operaciones de larga duración',
+        'La operación puede haberse completado parcialmente — diseña pensando en la idempotencia',
+      ]
+    }
+  }
+}
+
+export function getLocalizedStatus(status: HttpStatusCode, lang: Lang): HttpStatusCode {
+  const translation = STATUS_TRANSLATIONS[lang]?.[status.code]
+  if (!translation) return status
+  return {
+    ...status,
+    ...translation,
+  } as HttpStatusCode
+}
+
+export function getLocalizedFamily(family: StatusFamily_, lang: Lang): StatusFamily_ {
+  const translation = FAMILY_TRANSLATIONS[lang]?.[family.id]
+  if (!translation) return family
+  return {
+    ...family,
+    ...translation,
+  }
+}
+

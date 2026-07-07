@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { type HttpStatusCode } from '@/lib/http-status-data'
+import { useLanguage } from '@/lib/language-context'
 
 interface RequestFlowProps {
   status: HttpStatusCode
@@ -11,6 +12,7 @@ interface RequestFlowProps {
 type AnimationState = 'idle' | 'sending' | 'processing' | 'responding' | 'done'
 
 export function RequestFlow({ status, color }: RequestFlowProps) {
+  const { lang } = useLanguage()
   const [animState, setAnimState] = useState<AnimationState>('idle')
   const [packetPos, setPacketPos] = useState(0)
   const [responsePos, setResponsePos] = useState(0)
@@ -87,13 +89,13 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
     <div className="rounded-xl border border-border bg-card p-5 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground tracking-wide uppercase">
-          Request / Response Flow
+          {lang === 'es' ? 'Flujo de Petición / Respuesta' : 'Request / Response Flow'}
         </h3>
         <button
           onClick={runAnimation}
           className="text-xs px-3 py-1 rounded-md border border-border hover:border-primary/50 hover:text-primary text-muted-foreground transition-colors"
         >
-          Replay
+          {lang === 'es' ? 'Reiniciar' : 'Replay'}
         </button>
       </div>
 
@@ -108,7 +110,7 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
           }}
         >
           <div className="text-2xl select-none">💻</div>
-          <span className="text-[10px] font-mono text-muted-foreground">CLIENT</span>
+          <span className="text-[10px] font-mono text-muted-foreground">{lang === 'es' ? 'CLIENTE' : 'CLIENT'}</span>
         </div>
 
         {/* Track */}
@@ -171,7 +173,7 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
           ) : (
             <>
               <div className="text-2xl select-none">🖥️</div>
-              <span className="text-[10px] font-mono text-muted-foreground">SERVER</span>
+              <span className="text-[10px] font-mono text-muted-foreground">{lang === 'es' ? 'SERVIDOR' : 'SERVER'}</span>
             </>
           )}
         </div>
@@ -190,19 +192,19 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
           {status.code}
         </div>
         <div className="text-sm text-muted-foreground">
-          {animState === 'idle' && 'Waiting to send request...'}
-          {animState === 'sending' && 'Sending request to server...'}
-          {animState === 'processing' && `Server processing${dots}`}
-          {animState === 'responding' && 'Server sending response...'}
+          {animState === 'idle' && (lang === 'es' ? 'Esperando para enviar petición...' : 'Waiting to send request...')}
+          {animState === 'sending' && (lang === 'es' ? 'Enviando petición al servidor...' : 'Sending request to server...')}
+          {animState === 'processing' && (lang === 'es' ? `Servidor procesando${dots}` : `Server processing${dots}`)}
+          {animState === 'responding' && (lang === 'es' ? 'Servidor enviando respuesta...' : 'Server sending response...')}
           {animState === 'done' && (
             <span style={{ color: statusColor }}>
               {isError
                 ? `Error: ${status.name}`
                 : isRedirect
-                ? `Redirect → ${(status.responseExample.headers as Record<string, string>)?.Location ?? 'new location'}`
+                ? `${lang === 'es' ? 'Redirección' : 'Redirect'} → ${(status.responseExample.headers as Record<string, string>)?.Location ?? 'new location'}`
                 : isInfo
-                ? `Informational: ${status.name}`
-                : `Success: ${status.name}`}
+                ? `${lang === 'es' ? 'Informativo' : 'Informational'}: ${status.name}`
+                : `${lang === 'es' ? 'Éxito' : 'Success'}: ${status.name}`}
             </span>
           )}
         </div>

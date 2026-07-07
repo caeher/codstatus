@@ -6,6 +6,8 @@ import {
   HTTP_STATUS_CODES,
   STATUS_FAMILIES,
   getFamilyColor,
+  getLocalizedStatus,
+  getLocalizedFamily,
   type StatusFamily,
 } from '@/lib/http-status-data'
 import { useTranslation } from '@/lib/i18n'
@@ -28,8 +30,16 @@ export default function HomePage() {
   const [activeFamily, setActiveFamily] = useState<StatusFamily | 'all'>('all')
   const [search, setSearch] = useState('')
 
+  const localizedCodes = useMemo(() => {
+    return HTTP_STATUS_CODES.map((c) => getLocalizedStatus(c, lang))
+  }, [lang])
+
+  const localizedFamilies = useMemo(() => {
+    return STATUS_FAMILIES.map((f) => getLocalizedFamily(f, lang))
+  }, [lang])
+
   const filtered = useMemo(() => {
-    let codes = HTTP_STATUS_CODES
+    let codes = localizedCodes
     if (activeFamily !== 'all') {
       codes = codes.filter((c) => c.family === activeFamily)
     }
@@ -44,7 +54,7 @@ export default function HomePage() {
       )
     }
     return codes
-  }, [activeFamily, search])
+  }, [localizedCodes, activeFamily, search])
 
   return (
     <div className="min-h-screen bg-background font-sans">
@@ -63,7 +73,7 @@ export default function HomePage() {
             <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Zap size={11} className="text-[#f59e0b]" />
-                {t.nav.codes(HTTP_STATUS_CODES.length)}
+                {t.nav.codes(localizedCodes.length)}
               </span>
               <span className="flex items-center gap-1.5">
                 <BookOpen size={11} className="text-primary" />
@@ -115,7 +125,7 @@ export default function HomePage() {
             >
               {t.filter.all}
             </button>
-            {STATUS_FAMILIES.map((f) => (
+            {localizedFamilies.map((f) => (
               <button
                 key={f.id}
                 onClick={() => setActiveFamily(activeFamily === f.id ? 'all' : f.id)}
@@ -184,7 +194,7 @@ export default function HomePage() {
           </div>
         ) : activeFamily !== 'all' ? (
           (() => {
-            const fam = STATUS_FAMILIES.find((f) => f.id === activeFamily)!
+            const fam = localizedFamilies.find((f) => f.id === activeFamily)!
             return (
               <div>
                 <div className="flex items-center gap-3 mb-8">
@@ -211,8 +221,8 @@ export default function HomePage() {
             )
           })()
         ) : (
-          STATUS_FAMILIES.map((fam) => {
-            const codes = HTTP_STATUS_CODES.filter((c) => c.family === fam.id)
+          localizedFamilies.map((fam) => {
+            const codes = localizedCodes.filter((c) => c.family === fam.id)
             return (
               <section key={fam.id} className="mb-14">
                 <div className="flex items-center gap-3 mb-6">

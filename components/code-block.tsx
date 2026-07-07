@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
+import { useLanguage } from '@/lib/language-context'
 
 interface CodeBlockProps {
   title?: string
@@ -125,6 +126,9 @@ export function HttpExample({ method, path, headers, body, color, label }: HttpE
     lines.push(body)
   }
 
+  const { lang } = useLanguage()
+  const labelText = label ?? (lang === 'es' ? 'PETICIÓN' : 'REQUEST')
+
   return (
     <div className="rounded-xl border border-border overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-[#0f1218]">
@@ -134,7 +138,7 @@ export function HttpExample({ method, path, headers, body, color, label }: HttpE
             <div className="w-3 h-3 rounded-full bg-[#f59e0b]/60" />
             <div className="w-3 h-3 rounded-full bg-[#22c55e]/60" />
           </div>
-          <span className="text-xs text-muted-foreground font-mono ml-2">{label ?? 'REQUEST'}</span>
+          <span className="text-xs text-muted-foreground font-mono ml-2">{labelText}</span>
         </div>
         <span
           className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full"
@@ -203,6 +207,9 @@ export function HttpResponse({
     }
   }
 
+  const { lang } = useLanguage()
+  const labelText = lang === 'es' ? 'RESPUESTA' : 'RESPONSE'
+
   return (
     <div className="rounded-xl border overflow-hidden" style={{ borderColor: `${color}30` }}>
       <div
@@ -215,7 +222,7 @@ export function HttpResponse({
             <div className="w-3 h-3 rounded-full bg-[#f59e0b]/60" />
             <div className="w-3 h-3 rounded-full bg-[#22c55e]/60" />
           </div>
-          <span className="text-xs text-muted-foreground font-mono ml-2">RESPONSE</span>
+          <span className="text-xs text-muted-foreground font-mono ml-2">{labelText}</span>
         </div>
         <span
           className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full"
