@@ -1,13 +1,17 @@
-// Redirect root / → /en for static export compatibility
-// Since we can't use middleware with output: "export", we use a client-side meta refresh.
+'use client'
+
+import { useEffect } from 'react'
+import { SUPPORTED_LANGS, type Lang } from '@/lib/i18n'
+
 export default function RootPage() {
-  return (
-    <html>
-      <head>
-        <meta httpEquiv="refresh" content="0; url=/en" />
-        <title>Redirecting...</title>
-      </head>
-      <body />
-    </html>
-  )
+  useEffect(() => {
+    const saved = localStorage.getItem('preferred-lang')
+    const lang: Lang =
+      saved && SUPPORTED_LANGS.includes(saved as Lang) ? (saved as Lang) : 'en'
+    // Replace history entry so the user can't back-navigate to this blank redirect
+    window.location.replace(`/${lang}`)
+  }, [])
+
+  // Render nothing — redirect happens immediately on mount
+  return null
 }

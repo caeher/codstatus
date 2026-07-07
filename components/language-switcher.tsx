@@ -11,12 +11,15 @@ interface LanguageSwitcherProps {
 export function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
   const pathname = usePathname()
 
-  // Replace the leading /en or /es with the other lang
   const getHref = (targetLang: Lang) => {
     if (!pathname) return `/${targetLang}`
     // pathname is e.g. /en/status/404 or /es
     const withoutLang = pathname.replace(/^\/(en|es)/, '')
     return `/${targetLang}${withoutLang}`
+  }
+
+  const handleSwitch = (targetLang: Lang) => {
+    localStorage.setItem('preferred-lang', targetLang)
   }
 
   return (
@@ -26,6 +29,7 @@ export function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
     >
       <Link
         href={getHref('en')}
+        onClick={() => handleSwitch('en')}
         className="px-2.5 py-1 transition-colors"
         style={
           lang === 'en'
@@ -38,6 +42,7 @@ export function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
       <div style={{ width: 1, height: 14, background: '#1e2638' }} />
       <Link
         href={getHref('es')}
+        onClick={() => handleSwitch('es')}
         className="px-2.5 py-1 transition-colors"
         style={
           lang === 'es'
