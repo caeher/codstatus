@@ -1,35 +1,18 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useLanguage } from '@/lib/language-context'
 import type { Lang } from '@/lib/i18n'
 
-interface LanguageSwitcherProps {
-  lang: Lang
-}
-
-export function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
-  const pathname = usePathname()
-
-  const getHref = (targetLang: Lang) => {
-    if (!pathname) return `/${targetLang}`
-    // pathname is e.g. /en/status/404 or /es
-    const withoutLang = pathname.replace(/^\/(en|es)/, '')
-    return `/${targetLang}${withoutLang}`
-  }
-
-  const handleSwitch = (targetLang: Lang) => {
-    localStorage.setItem('preferred-lang', targetLang)
-  }
+export function LanguageSwitcher() {
+  const { lang, setLang } = useLanguage()
 
   return (
     <div
       className="flex items-center rounded-lg border overflow-hidden text-xs font-mono"
       style={{ borderColor: '#1e2638' }}
     >
-      <Link
-        href={getHref('en')}
-        onClick={() => handleSwitch('en')}
+      <button
+        onClick={() => setLang('en')}
         className="px-2.5 py-1 transition-colors"
         style={
           lang === 'en'
@@ -38,11 +21,10 @@ export function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
         }
       >
         EN
-      </Link>
+      </button>
       <div style={{ width: 1, height: 14, background: '#1e2638' }} />
-      <Link
-        href={getHref('es')}
-        onClick={() => handleSwitch('es')}
+      <button
+        onClick={() => setLang('es')}
         className="px-2.5 py-1 transition-colors"
         style={
           lang === 'es'
@@ -51,7 +33,7 @@ export function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
         }
       >
         ES
-      </Link>
+      </button>
     </div>
   )
 }

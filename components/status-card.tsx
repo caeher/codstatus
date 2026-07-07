@@ -2,21 +2,17 @@
 
 import Link from 'next/link'
 import { type HttpStatusCode } from '@/lib/http-status-data'
-import type { Lang } from '@/lib/i18n'
+import { useLanguage } from '@/lib/language-context'
 import { ArrowRight } from 'lucide-react'
 
 interface StatusCardProps {
   status: HttpStatusCode
   color: string
   index?: number
-  lang: Lang
 }
 
-export function StatusCard({ status, color, index = 0, lang }: StatusCardProps) {
-  const isError =
-    status.animationType === 'client-error' || status.animationType === 'server-error'
-  const isSuccess = status.animationType === 'success'
-  const isRedirect = status.animationType === 'redirect'
+export function StatusCard({ status, color, index = 0 }: StatusCardProps) {
+  const { lang } = useLanguage()
 
   const iconMap: Record<string, string> = {
     success: '✓',
@@ -28,7 +24,7 @@ export function StatusCard({ status, color, index = 0, lang }: StatusCardProps) 
 
   return (
     <Link
-      href={`/${lang}/status/${status.code}`}
+      href={`/status/${status.code}`}
       className="group block animate-slide-up"
       style={{ animationDelay: `${index * 50}ms` }}
     >
