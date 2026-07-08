@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { type HttpStatusCode } from '@/lib/http-status-data'
 import { useLanguage } from '@/lib/language-context'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Star } from 'lucide-react'
+import { useFavorites } from '@/lib/favorites-context'
+import { useTranslation } from '@/lib/i18n'
 
 interface StatusCardProps {
   status: HttpStatusCode
@@ -13,6 +15,16 @@ interface StatusCardProps {
 
 export function StatusCard({ status, color, index = 0 }: StatusCardProps) {
   const { lang } = useLanguage()
+  const t = useTranslation(lang)
+  const { isFavorite, toggleFavorite } = useFavorites()
+
+  const isFav = isFavorite(status.code)
+
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    toggleFavorite(status.code)
+  }
 
   const iconMap: Record<string, string> = {
     success: '✓',
@@ -51,12 +63,27 @@ export function StatusCard({ status, color, index = 0 }: StatusCardProps) {
           >
             {iconMap[status.animationType]}
           </div>
-          <span
-            className="text-xs font-mono px-2 py-0.5 rounded-full border"
-            style={{ color, borderColor: `${color}30`, background: `${color}10` }}
-          >
-            {status.family}
-          </span>
+          
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleFavoriteClick}
+              className="p-1.5 rounded-lg border transition-all duration-200 flex items-center justify-center cursor-pointer"
+              style={{
+                color: isFav ? '#eab308' : '#5a6a80',
+                borderColor: isFav ? '#eab30830' : '#1e2638',
+                background: isFav ? '#eab30810' : 'transparent',
+              }}
+              title={isFav ? t.favorites.remove : t.favorites.add}
+            >
+              <Star size={13} fill={isFav ? '#eab308' : 'none'} />
+            </button>
+            <span
+              className="text-xs font-mono px-2 py-0.5 rounded-full border"
+              style={{ color, borderColor: `${color}30`, background: `${color}10` }}
+            >
+              {status.family}
+            </span>
+          </div>
         </div>
 
         {/* Code + Name */}

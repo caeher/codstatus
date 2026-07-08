@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Space_Grotesk, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { LanguageProvider } from '@/lib/language-context'
+import { FavoritesProvider } from '@/lib/favorites-context'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -34,7 +35,9 @@ export default function RootLayout({
     <html lang="en" className="bg-background">
       <body className={`${spaceGrotesk.className} ${jetbrainsMono.variable} antialiased`}>
         <LanguageProvider>
-          {children}
+          <FavoritesProvider>
+            {children}
+          </FavoritesProvider>
         </LanguageProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

@@ -27,7 +27,9 @@ import {
   Wifi,
   AlertTriangle,
   CheckCircle2,
+  Star,
 } from 'lucide-react'
+import { useFavorites } from '@/lib/favorites-context'
 
 interface StatusDetailClientProps {
   status: HttpStatusCode
@@ -61,11 +63,15 @@ export function StatusDetailClient({
   const t = useTranslation(lang)
   const [activeTab, setActiveTab] = useState<Tab>('overview')
 
+  const { isFavorite, toggleFavorite } = useFavorites()
+
   const status = useMemo(() => getLocalizedStatus(initialStatus, lang), [initialStatus, lang])
   const familyMeta = useMemo(() => getLocalizedFamily(initialFamilyMeta, lang), [initialFamilyMeta, lang])
   const prev = useMemo(() => initialPrev ? getLocalizedStatus(initialPrev, lang) : null, [initialPrev, lang])
   const next = useMemo(() => initialNext ? getLocalizedStatus(initialNext, lang) : null, [initialNext, lang])
   const allCodes = useMemo(() => initialAllCodes.map((c) => getLocalizedStatus(c, lang)), [initialAllCodes, lang])
+
+  const isFav = isFavorite(status.code)
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'overview', label: t.detail.tabs.overview, icon: <Lightbulb size={13} /> },
@@ -193,13 +199,31 @@ export function StatusDetailClient({
                 </span>
               </div>
 
-              <div className="flex items-baseline gap-4 mb-2">
-                <span className="text-5xl sm:text-6xl font-bold font-mono leading-none" style={{ color }}>
-                  {status.code}
-                </span>
-                <span className="text-2xl sm:text-3xl font-bold text-foreground">
-                  {status.name}
-                </span>
+              <div className="flex items-center justify-between gap-4 mb-2">
+                <div className="flex items-baseline gap-4">
+                  <span className="text-5xl sm:text-6xl font-bold font-mono leading-none" style={{ color }}>
+                    {status.code}
+                  </span>
+                  <span className="text-2xl sm:text-3xl font-bold text-foreground">
+                    {status.name}
+                  </span>
+                </div>
+                
+                <button
+                  onClick={() => toggleFavorite(status.code)}
+                  className="p-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border transition-all duration-200 flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
+                  style={{
+                    color: isFav ? '#eab308' : '#5a6a80',
+                    borderColor: isFav ? '#eab30850' : '#1e2638',
+                    background: isFav ? '#eab30815' : 'transparent',
+                  }}
+                  title={isFav ? t.favorites.remove : t.favorites.add}
+                >
+                  <Star size={14} fill={isFav ? '#eab308' : 'none'} className="transition-transform duration-200 hover:scale-110" />
+                  <span className="hidden sm:inline">
+                    {isFav ? t.favorites.remove : t.favorites.add}
+                  </span>
+                </button>
               </div>
 
               <p className="text-base text-muted-foreground italic mb-4">

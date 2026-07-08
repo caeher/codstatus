@@ -12,6 +12,7 @@ import {
 } from '@/lib/http-status-data'
 import { useTranslation } from '@/lib/i18n'
 import { useLanguage } from '@/lib/language-context'
+import { useFavorites } from '@/lib/favorites-context'
 import { StatusCard } from '@/components/status-card'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { Search, Zap, BookOpen, Code2 } from 'lucide-react'
@@ -27,8 +28,9 @@ const FAMILY_ICONS: Record<string, string> = {
 export default function HomePage() {
   const { lang } = useLanguage()
   const t = useTranslation(lang)
-  const [activeFamily, setActiveFamily] = useState<StatusFamily | 'all'>('all')
+  const [activeFamily, setActiveFamily] = useState<StatusFamily | 'all' | 'favorites'>('all')
   const [search, setSearch] = useState('')
+  const { isFavorite, favorites } = useFavorites()
 
   const localizedCodes = useMemo(() => {
     return HTTP_STATUS_CODES.map((c) => getLocalizedStatus(c, lang))
@@ -40,7 +42,9 @@ export default function HomePage() {
 
   const filtered = useMemo(() => {
     let codes = localizedCodes
-    if (activeFamily !== 'all') {
+    if (activeFamily === 'favorites') {
+      codes = codes.filter((c) => isFavorite(c.code))
+    } else if (activeFamily !== 'all') {
       codes = codes.filter((c) => c.family === activeFamily)
     }
     if (search.trim()) {
@@ -54,7 +58,7 @@ export default function HomePage() {
       )
     }
     return codes
-  }, [localizedCodes, activeFamily, search])
+  }, [localizedCodes, activeFamily, search, isFavorite])
 
   return (
     <div className="min-h-screen bg-background font-sans">
@@ -116,7 +120,7 @@ export default function HomePage() {
           <div className="flex flex-wrap justify-center gap-2 mb-4">
             <button
               onClick={() => setActiveFamily('all')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all duration-200"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all duration-200 cursor-pointer"
               style={{
                 borderColor: activeFamily === 'all' ? '#5b8dee' : '#1e2638',
                 background: activeFamily === 'all' ? '#5b8dee12' : 'transparent',
@@ -124,6 +128,23 @@ export default function HomePage() {
               }}
             >
               {t.filter.all}
+            </button>
+            <button
+              onClick={() => setActiveFamily(activeFamily === 'favorites' ? 'all' : 'favorites')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all duration-200 cursor-pointer"
+              style={{
+                borderColor: activeFamily === 'favorites' ? '#eab308' : '#1e2638',
+                background: activeFamily === 'favorites' ? '#eab30812' : 'transparent',
+                color: activeFamily === 'favorites' ? '#eab308' : '#5a6a80',
+              }}
+            >
+              <span className="text-[#eab308]">★</span>
+              {t.favorites.filterLabel}
+              {favorites.length > 0 && (
+                <span className="ml-1 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-[#eab308]/20 text-[#eab308]">
+                  {favorites.length}
+                </span>
+              )}
             </button>
             {localizedFamilies.map((f) => (
               <button
@@ -189,6 +210,35 @@ export default function HomePage() {
               <div className="text-center py-20">
                 <div className="text-5xl mb-4">🔍</div>
                 <p className="text-muted-foreground">{t.search.empty}</p>
+              </div>
+            )}
+          </div>
+        ) : activeFamily === 'favorites' ? (
+          <div>
+            <div className="flex items-center gap-3 mb-8">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold"
+                style={{ background: '#eab30815', color: '#eab308', border: '1px solid #eab30830' }}
+              >
+                ★
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-foreground">
+                  {t.favorites.title}
+                </h2>
+                <p className="text-xs text-muted-foreground">{t.favorites.subtitle}</p>
+              </div>
+            </div>
+            {filtered.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {filtered.map((s, i) => (
+                  <StatusCard key={s.code} status={s} color={getFamilyColor(s.family)} index={i} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-20 bg-[#090b10] border border-border/40 rounded-xl">
+                <div className="text-5xl mb-4">⭐</div>
+                <p className="text-muted-foreground max-w-sm mx-auto text-sm">{t.favorites.empty}</p>
               </div>
             )}
           </div>

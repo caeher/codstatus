@@ -9,6 +9,14 @@ export const translations = {
       description:
         'Learn HTTP status codes with animated request/response diagrams, real-world scenarios, and code examples.',
     },
+    favorites: {
+      title: 'Favorites',
+      subtitle: 'Your saved HTTP status codes',
+      filterLabel: 'Favorites',
+      empty: 'No favorite codes yet. Click the star icon on any card to add it to your list.',
+      add: 'Add to favorites',
+      remove: 'Remove from favorites',
+    },
     nav: {
       codes: (n: number) => `${n} codes`,
       families: '5 families',
@@ -115,6 +123,14 @@ export const translations = {
       title: 'Códigos de Estado HTTP — Referencia Interactiva',
       description:
         'Aprende los códigos de estado HTTP con diagramas animados de petición/respuesta, escenarios del mundo real y ejemplos de código.',
+    },
+    favorites: {
+      title: 'Favoritos',
+      subtitle: 'Tus códigos de estado HTTP guardados',
+      filterLabel: 'Favoritos',
+      empty: 'Aún no tienes códigos favoritos. Haz clic en la estrella de cualquier tarjeta para agregarlo a tu lista.',
+      add: 'Agregar a favoritos',
+      remove: 'Quitar de favoritos',
     },
     nav: {
       codes: (n: number) => `${n} códigos`,
