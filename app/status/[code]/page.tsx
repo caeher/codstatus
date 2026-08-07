@@ -6,20 +6,17 @@ import {
   getFamilyMeta,
 } from '@/lib/http-status-data'
 import { StatusDetailClient } from './status-detail-client'
-import type { Metadata } from 'next'
+import { statusPageMetadata, notFoundMetadata } from '@/lib/metadata'
 
 interface PageProps {
   params: Promise<{ code: string }>
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps) {
   const { code } = await params
   const status = getStatusByCode(Number(code))
-  if (!status) return { title: 'Not Found' }
-  return {
-    title: `${status.code} ${status.name} — HTTP Status Codes`,
-    description: status.tagline,
-  }
+  if (!status) return notFoundMetadata
+  return statusPageMetadata(status.code, status.name, status.tagline)
 }
 
 export async function generateStaticParams() {
