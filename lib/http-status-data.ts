@@ -268,6 +268,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'POST',
       path: '/api/reports/generate',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'yearly-summary' }, null, 2),
     },
     responseExample: {
@@ -350,6 +351,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'POST',
       path: '/api/feedback',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: 'Great site!' }, null, 2),
     },
     responseExample: {
@@ -400,10 +402,11 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     description:
       'Provides status for multiple independent operations in a single XML/JSON payload. Usually used in WebDAV where one request performs multiple operations (like deleting or moving multiple files).',
     scenario:
-      'A WebDAV client deletes three files in a folder. The server processes the request and returns a 207 Multi-Status, detailing that two files were deleted successfully (204) and one failed (403).',
+      'A WebDAV client sends PROPFIND on a folder to list properties of three files. The server returns 207 Multi-Status: two resources report 200 OK and one reports 404 Not Found.',
     requestExample: {
       method: 'PROPFIND',
       path: '/files/documents',
+      headers: { Depth: '1' },
     },
     responseExample: {
       headers: { 'Content-Type': 'application/xml' },
@@ -545,6 +548,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'POST',
       path: '/login',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'user@example.com', password: 'pass123' }, null, 2),
     },
     responseExample: {
@@ -573,6 +577,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'POST',
       path: '/checkout',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cartId: 101 }, null, 2),
     },
     responseExample: {
@@ -653,6 +658,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'POST',
       path: '/api/pay',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ amount: 99.99, currency: 'USD' }, null, 2),
     },
     responseExample: {
@@ -678,6 +684,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'POST',
       path: '/api/register',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ user: 'bob' }, null, 2),
     },
     responseExample: {
@@ -952,6 +959,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'PUT',
       path: '/api/docs/1',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ version: 1, text: 'User B changes' }, null, 2),
     },
     responseExample: {
@@ -1003,6 +1011,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'POST',
       path: '/api/data',
+      headers: { 'Content-Type': 'text/plain' },
       body: 'Some payload',
     },
     responseExample: {
@@ -1029,7 +1038,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'PUT',
       path: '/files/document.txt',
-      headers: { 'If-Match': '"v1"' },
+      headers: { 'If-Match': '"v1"', 'Content-Type': 'text/plain' },
       body: 'Updated text content...',
     },
     responseExample: {
@@ -1312,11 +1321,12 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     description:
       'The server is unwilling to risk processing a request that might be replayed (e.g. during TLS early data handshake).',
     scenario:
-      'A client sends a GET request using TLS 1.3 Early Data. The server rejects it with 425 to prevent potential replay attacks.',
+      'A client sends a POST request using TLS 1.3 Early Data. The server rejects it with 425 to prevent potential replay attacks.',
     requestExample: {
       method: 'POST',
       path: '/api/transactions',
-      headers: { Early_Data: '1' },
+      headers: { Early_Data: '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 50 }, null, 2),
     },
     responseExample: {
       body: 'Too Early',
@@ -1369,6 +1379,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'PUT',
       path: '/posts/1',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: 'New Title' }),
     },
     responseExample: {
@@ -1505,6 +1516,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'PATCH',
       path: '/static-doc.txt',
+      headers: { 'Content-Type': 'text/plain' },
       body: 'Modified text',
     },
     responseExample: {
@@ -1583,6 +1595,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     requestExample: {
       method: 'POST',
       path: '/api/generate-report',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ year: 2026, type: 'annual' }, null, 2),
     },
     responseExample: {
@@ -1929,7 +1942,7 @@ export const STATUS_TRANSLATIONS: Record<Lang, Record<number, Partial<HttpStatus
       name: 'Multi-Status',
       tagline: 'Múltiples operaciones, múltiples estados',
       description: 'Proporciona el estado de varias operaciones independientes en un único cuerpo de respuesta (generalmente XML o JSON). Se utiliza comúnmente en WebDAV.',
-      scenario: 'Un cliente WebDAV elimina tres archivos de una carpeta. El servidor procesa la solicitud y devuelve un 207 Multi-Status, detallando que dos archivos se eliminaron con éxito (204) y uno falló (403).',
+      scenario: 'Un cliente WebDAV envía PROPFIND sobre una carpeta para listar propiedades de tres archivos. El servidor devuelve 207 Multi-Status: dos recursos reportan 200 OK y uno reporta 404 Not Found.',
       useCase: 'Operaciones de archivos por lotes, protocolos WebDAV, acciones multirrecurso',
       tips: [
         'Comúnmente utilizado en arquitecturas WebDAV',
@@ -2036,7 +2049,7 @@ export const STATUS_TRANSLATIONS: Record<Lang, Record<number, Partial<HttpStatus
     307: {
       name: 'Temporary Redirect',
       tagline: 'Mismo método, nueva dirección temporal',
-      description: 'Similar a 302, pero garantiza que el método HTTP se conserve. Si una petición POST recibe un 307, el cliente envía un POST a la nueva URL (not a GET). Introducido para solucionar el comportamiento ambiguo de 302.',
+      description: 'Similar a 302, pero garantiza que el método HTTP se conserve. Si una petición POST recibe un 307, el cliente envía un POST a la nueva URL (no un GET). Introducido para solucionar el comportamiento ambiguo de 302.',
       scenario: 'Un endpoint de la API de pagos se movió temporalmente por mantenimiento. Un POST a /pay devuelve 307 a /v2/pay — el cliente vuelve a enviar el POST con los mismos datos de pago.',
       useCase: 'Versiones de API, cambios temporales de endpoints, enrutamiento de microservicios',
       tips: [
@@ -2337,7 +2350,7 @@ export const STATUS_TRANSLATIONS: Record<Lang, Record<number, Partial<HttpStatus
       name: 'Too Early',
       tagline: 'Petición enviada demasiado pronto sobre TLS',
       description: 'El servidor no está dispuesto a arriesgarse a procesar una petición que podría ser repetida (por ejemplo, durante el saludo de datos tempranos de TLS).',
-      scenario: 'Un cliente envía una petición GET utilizando TLS 1.3 Early Data. El servidor la rechaza con 425 para evitar posibles ataques de repetición.',
+      scenario: 'Un cliente envía una petición POST utilizando TLS 1.3 Early Data. El servidor la rechaza con 425 para evitar posibles ataques de repetición.',
       useCase: 'Prevención de ataques de repetición, seguridad en handshakes TLS 1.3',
       tips: [
         'Introducido en la RFC 8470 para combatir ataques de repetición en TLS 1.3 0-RTT',
@@ -2469,7 +2482,7 @@ export const STATUS_TRANSLATIONS: Record<Lang, Record<number, Partial<HttpStatus
       name: 'HTTP Version Not Supported',
       tagline: 'Versión de HTTP no soportada',
       description: 'El servidor no admite, o se niega a admitir, la versión principal de HTTP que se utilizó en el mensaje de la petición.',
-      scenario: 'Un cliente intenta utilizar HTTP/3 en un servidor que solo admite HTTP/1.1 and HTTP/2. El servidor responde con 505.',
+      scenario: 'Un cliente intenta utilizar HTTP/3 en un servidor que solo admite HTTP/1.1 y HTTP/2. El servidor responde con 505.',
       useCase: 'Control de versiones del protocolo, entornos de servidor heredados',
       tips: [
         'Indica incompatibilidad de protocolo entre el cliente y el servidor',
