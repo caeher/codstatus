@@ -9,6 +9,21 @@ export const translations = {
       description:
         'Learn HTTP status codes with animated request/response diagrams, real-world scenarios, and code examples.',
     },
+    brand: {
+      namePrefix: 'HTTP',
+      nameAccent: 'Codes',
+    },
+    language: {
+      groupLabel: 'Language',
+      en: 'English',
+      es: 'Spanish',
+    },
+    notFound: {
+      title: 'Page not found',
+      description:
+        'The HTTP status code you are looking for does not exist in this reference.',
+      backHome: 'Back to all codes',
+    },
     favorites: {
       title: 'Favorites',
       subtitle: 'Your saved HTTP status codes',
@@ -36,6 +51,7 @@ export const translations = {
       results: (n: number, q: string) =>
         `${n} result${n !== 1 ? 's' : ''} for \u201c${q}\u201d`,
       empty: 'No status codes match your search',
+      clear: 'Clear search',
     },
     grid: {
       codes: (n: number) => `${n} codes`,
@@ -116,6 +132,35 @@ export const translations = {
         'client-error': 'Client Error',
         'server-error': 'Server Error',
       },
+      codeExamples: {
+        fetchFileName: 'fetchData.ts',
+        typescript: 'TYPESCRIPT',
+        bash: 'BASH',
+        terminal: 'terminal',
+        bodyPlaceholder: '// request body here',
+        redirectComment:
+          '// Browser follows redirect automatically\n    // For manual redirect handling:',
+        retryComment: '// Consider retrying with exponential backoff',
+      },
+    },
+    requestFlow: {
+      title: 'Request / Response Flow',
+      replay: 'Replay',
+      client: 'CLIENT',
+      server: 'SERVER',
+      waiting: 'Waiting to send request...',
+      sending: 'Sending request to server...',
+      processing: 'Server processing',
+      responding: 'Server sending response...',
+      error: (name: string) => `Error: ${name}`,
+      redirect: (location: string) => `Redirect → ${location}`,
+      informational: (name: string) => `Informational: ${name}`,
+      success: (name: string) => `Success: ${name}`,
+    },
+    codeBlock: {
+      request: 'REQUEST',
+      response: 'RESPONSE',
+      copyCode: 'Copy code',
     },
   },
   es: {
@@ -123,6 +168,21 @@ export const translations = {
       title: 'Códigos de Estado HTTP — Referencia Interactiva',
       description:
         'Aprende los códigos de estado HTTP con diagramas animados de petición/respuesta, escenarios del mundo real y ejemplos de código.',
+    },
+    brand: {
+      namePrefix: 'HTTP',
+      nameAccent: 'Códigos',
+    },
+    language: {
+      groupLabel: 'Idioma',
+      en: 'Inglés',
+      es: 'Español',
+    },
+    notFound: {
+      title: 'Página no encontrada',
+      description:
+        'El código de estado HTTP que buscas no existe en esta referencia.',
+      backHome: 'Volver a todos los códigos',
     },
     favorites: {
       title: 'Favoritos',
@@ -151,6 +211,7 @@ export const translations = {
       results: (n: number, q: string) =>
         `${n} resultado${n !== 1 ? 's' : ''} para \u201c${q}\u201d`,
       empty: 'Ningún código coincide con tu búsqueda',
+      clear: 'Limpiar búsqueda',
     },
     grid: {
       codes: (n: number) => `${n} códigos`,
@@ -231,14 +292,43 @@ export const translations = {
         'client-error': 'Error del Cliente',
         'server-error': 'Error del Servidor',
       },
+      codeExamples: {
+        fetchFileName: 'fetchData.ts',
+        typescript: 'TYPESCRIPT',
+        bash: 'BASH',
+        terminal: 'terminal',
+        bodyPlaceholder: '// cuerpo de la petición aquí',
+        redirectComment:
+          '// El navegador sigue la redirección automáticamente\n    // Para manejo manual de redirección:',
+        retryComment: '// Considera reintentar con backoff exponencial',
+      },
+    },
+    requestFlow: {
+      title: 'Flujo de Petición / Respuesta',
+      replay: 'Reiniciar',
+      client: 'CLIENTE',
+      server: 'SERVIDOR',
+      waiting: 'Esperando para enviar petición...',
+      sending: 'Enviando petición al servidor...',
+      processing: 'Servidor procesando',
+      responding: 'Servidor enviando respuesta...',
+      error: (name: string) => `Error: ${name}`,
+      redirect: (location: string) => `Redirección → ${location}`,
+      informational: (name: string) => `Informativo: ${name}`,
+      success: (name: string) => `Éxito: ${name}`,
+    },
+    codeBlock: {
+      request: 'PETICIÓN',
+      response: 'RESPUESTA',
+      copyCode: 'Copiar código',
     },
   },
 } as const
 
-export type Translations = (typeof translations)['en']
+export type Translations = (typeof translations)[Lang]
 
 export function useTranslation(lang: Lang): Translations {
-  return translations[lang] ?? translations['en']
+  return translations[lang] ?? translations.en
 }
 
 export function getAlternateLang(lang: Lang): Lang {
