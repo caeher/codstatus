@@ -5,6 +5,7 @@ import {
   type HttpStatusCode,
   type StatusFamily,
 } from './http-status-data'
+import { ALLOWED_HTTP_METHODS, METHOD_COLORS } from './constants'
 import type { Lang } from './i18n'
 
 export type ValidationSeverity = 'error' | 'warning'
@@ -39,8 +40,20 @@ const FAMILY_ANIMATION: Record<StatusFamily, HttpStatusCode['animationType'][]> 
   '5xx': ['server-error'],
 }
 
+const ALLOWED_METHOD_SET = new Set<string>(ALLOWED_HTTP_METHODS)
+const SAFE_METHODS_NO_BODY = new Set(['GET', 'HEAD'])
+
 function isNonEmpty(value: unknown): boolean {
   return typeof value === 'string' && value.trim().length > 0
+}
+
+function hasHeader(
+  headers: Record<string, string> | undefined,
+  name: string,
+): boolean {
+  if (!headers) return false
+  const lower = name.toLowerCase()
+  return Object.keys(headers).some((k) => k.toLowerCase() === lower)
 }
 
 export function validateStatusData(): ValidationIssue[] {
@@ -59,7 +72,10 @@ export function validateStatusData(): ValidationIssue[] {
       }
     }
 
-    if (!status.requestExample?.method || !status.requestExample?.path) {
+    const method = status.requestExample?.method
+    const path = status.requestExample?.path
+
+    if (!method || !path) {
       issues.push({
         id: `missing-${status.code}-request`,
         severity: 'error',
@@ -67,6 +83,49 @@ export function validateStatusData(): ValidationIssue[] {
         field: 'requestExample',
         message: `Code ${status.code} is missing requestExample.method or path`,
       })
+    } else {
+      if (!ALLOWED_METHOD_SET.has(method)) {
+        issues.push({
+          id: `method-unknown-${status.code}`,
+          severity: 'error',
+          code: status.code,
+          field: 'requestExample.method',
+          message: `Code ${status.code} uses unknown HTTP method "${method}"`,
+        })
+      }
+
+      if (!(method in METHOD_COLORS)) {
+        issues.push({
+          id: `method-color-${status.code}`,
+          severity: 'warning',
+          code: status.code,
+          field: 'requestExample.method',
+          message: `Code ${status.code} method "${method}" has no METHOD_COLORS entry`,
+        })
+      }
+
+      if (SAFE_METHODS_NO_BODY.has(method) && status.requestExample.body) {
+        issues.push({
+          id: `method-body-${status.code}`,
+          severity: 'warning',
+          code: status.code,
+          field: 'requestExample.body',
+          message: `Code ${status.code} uses ${method} with a request body (unusual per RFC 9110)`,
+        })
+      }
+
+      if (
+        status.requestExample.body &&
+        !hasHeader(status.requestExample.headers, 'Content-Type')
+      ) {
+        issues.push({
+          id: `content-type-${status.code}`,
+          severity: 'warning',
+          code: status.code,
+          field: 'requestExample.headers',
+          message: `Code ${status.code} has a request body but no Content-Type header`,
+        })
+      }
     }
 
     if (!status.responseExample) {
@@ -76,6 +135,16 @@ export function validateStatusData(): ValidationIssue[] {
         code: status.code,
         field: 'responseExample',
         message: `Code ${status.code} is missing responseExample`,
+      })
+    }
+
+    if (status.code === 405 && !hasHeader(status.responseExample?.headers, 'Allow')) {
+      issues.push({
+        id: `allow-header-405`,
+        severity: 'error',
+        code: 405,
+        field: 'responseExample.headers.Allow',
+        message: 'Code 405 must include an Allow response header listing permitted methods',
       })
     }
 
@@ -164,12 +233,20 @@ export function validateStatusData(): ValidationIssue[] {
 }
 
 export function formatValidationReport(issues: ValidationIssue[]): string {
-  if (issues.length === 0) {
+  const errors = issues.filter((i) => i.severity === 'error')
+  const warnings = issues.filter((i) => i.severity === 'warning')
+
+  if (errors.length === 0 && warnings.length === 0) {
     return `✓ All ${HTTP_STATUS_CODES.length} status codes passed structural validation.`
   }
 
-  const errors = issues.filter((i) => i.severity === 'error')
-  const warnings = issues.filter((i) => i.severity === 'warning')
+  if (errors.length === 0) {
+    return [
+      `✓ All ${HTTP_STATUS_CODES.length} status codes passed (${warnings.length} warning(s))`,
+      '',
+      ...warnings.map((i) => `  WARN   ${i.message}`),
+    ].join('\n')
+  }
 
   const lines = [
     `Validation failed: ${errors.length} error(s), ${warnings.length} warning(s)`,

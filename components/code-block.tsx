@@ -22,7 +22,10 @@ function syntaxHighlight(code: string): string {
     .replace(/"([^"\\]*(\\.[^"\\]*)*)"/g, '<span class="text-[#22c55e]">"$1"</span>')
     .replace(/\b(\d+)\b/g, '<span class="text-[#f59e0b]">$1</span>')
     .replace(/\b(true|false|null)\b/g, '<span class="text-[#7c6af7]">$1</span>')
-    .replace(/\b(GET|POST|PUT|DELETE|PATCH|BREW)\b/g, '<span class="text-[#5b8dee] font-semibold">$1</span>')
+    .replace(
+      /\b(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|TRACE|CONNECT|PROPFIND|PROPPATCH|COPY|BREW)\b/g,
+      '<span class="text-[#5b8dee] font-semibold">$1</span>',
+    )
     .replace(/(<span[^>]*>[^<]+<\/span>)|("([^"]+)")\s*:/g, (match, sp, _full, key) => {
       if (sp) return sp
       return `<span class="text-[#a78bfa]">"${key}"</span>:`

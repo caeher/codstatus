@@ -5,6 +5,7 @@ import {
   getFamilyColor,
   getFamilyMeta,
 } from '@/lib/http-status-data'
+import { assertValidStatusData } from '@/lib/validate-status-data'
 import { StatusDetailClient } from './status-detail-client'
 import { statusPageMetadata, notFoundMetadata } from '@/lib/metadata'
 
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 export async function generateStaticParams() {
+  assertValidStatusData()
   return HTTP_STATUS_CODES.map((s) => ({ code: String(s.code) }))
 }
 

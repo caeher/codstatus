@@ -1,7 +1,7 @@
 'use client'
 
 import { type HttpStatusCode } from '@/lib/http-status-data'
-import { DEMO_API_BASE, DEMO_AUTH_TOKEN } from '@/lib/constants'
+import { DEMO_API_BASE } from '@/lib/constants'
 import { useTranslation } from '@/lib/i18n'
 import { useLanguage } from '@/lib/language-context'
 import { TerminalWindow } from '@/components/terminal-window'
@@ -55,23 +55,40 @@ function HighlightedLine({
   )
 }
 
+function buildFetchOptions(
+  method: string,
+  headers: Record<string, string> | undefined,
+  hasBody: boolean,
+  bodyPlaceholder: string,
+): string {
+  const headerEntries = Object.entries(headers ?? {})
+  const parts: string[] = [`    method: '${method}',`]
+
+  if (headerEntries.length > 0) {
+    const headerLines = headerEntries
+      .map(([k, v]) => `      '${k}': '${v.replace(/'/g, "\\'")}',`)
+      .join('\n')
+    parts.push(`    headers: {\n${headerLines}\n    },`)
+  }
+
+  if (hasBody) {
+    parts.push(`    body: JSON.stringify({\n      ${bodyPlaceholder}\n    }),`)
+  }
+
+  return parts.join('\n')
+}
+
 export function FetchCodeExample({ status, color }: FetchCodeExampleProps) {
   const { lang } = useLanguage()
   const t = useTranslation(lang)
-  const { method, path } = status.requestExample
+  const { method, path, headers } = status.requestExample
   const hasBody = !!status.requestExample.body
   const ex = t.detail.codeExamples
+  const options = buildFetchOptions(method, headers, hasBody, ex.bodyPlaceholder)
 
   const code = `async function fetchData() {
   const response = await fetch('${DEMO_API_BASE}${path}', {
-    method: '${method}',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ${DEMO_AUTH_TOKEN}',
-    },${hasBody ? `
-    body: JSON.stringify({
-      ${ex.bodyPlaceholder}
-    }),` : ''}
+${options}
   })
 
   if (response.status === ${status.code}) {
