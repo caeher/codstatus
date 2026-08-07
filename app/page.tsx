@@ -15,15 +15,8 @@ import { useLanguage } from '@/lib/language-context'
 import { useFavorites } from '@/lib/favorites-context'
 import { StatusCard } from '@/components/status-card'
 import { LanguageSwitcher } from '@/components/language-switcher'
+import { FAMILY_ICONS } from '@/lib/constants'
 import { Search, Zap, BookOpen, Code2 } from 'lucide-react'
-
-const FAMILY_ICONS: Record<string, string> = {
-  '1xx': 'ℹ',
-  '2xx': '✓',
-  '3xx': '→',
-  '4xx': '✕',
-  '5xx': '!!',
-}
 
 export default function HomePage() {
   const { lang } = useLanguage()
@@ -70,7 +63,7 @@ export default function HomePage() {
               <Code2 size={15} className="text-primary" />
             </div>
             <span className="font-semibold text-foreground text-sm tracking-tight">
-              HTTP<span className="text-primary">Codes</span>
+              {t.brand.namePrefix}<span className="text-primary">{t.brand.nameAccent}</span>
             </span>
           </Link>
           <div className="flex items-center gap-4">
@@ -120,6 +113,7 @@ export default function HomePage() {
           <div className="flex flex-wrap justify-center gap-2 mb-4">
             <button
               onClick={() => setActiveFamily('all')}
+              aria-pressed={activeFamily === 'all'}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all duration-200 cursor-pointer"
               style={{
                 borderColor: activeFamily === 'all' ? '#5b8dee' : '#1e2638',
@@ -131,6 +125,7 @@ export default function HomePage() {
             </button>
             <button
               onClick={() => setActiveFamily(activeFamily === 'favorites' ? 'all' : 'favorites')}
+              aria-pressed={activeFamily === 'favorites'}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all duration-200 cursor-pointer"
               style={{
                 borderColor: activeFamily === 'favorites' ? '#eab308' : '#1e2638',
@@ -150,6 +145,7 @@ export default function HomePage() {
               <button
                 key={f.id}
                 onClick={() => setActiveFamily(activeFamily === f.id ? 'all' : f.id)}
+                aria-pressed={activeFamily === f.id}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all duration-200"
                 style={{
                   borderColor: activeFamily === f.id ? getFamilyColor(f.id) : '#1e2638',
@@ -185,6 +181,7 @@ export default function HomePage() {
           {search && (
             <button
               onClick={() => setSearch('')}
+              aria-label={t.search.clear}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
             >
               ✕

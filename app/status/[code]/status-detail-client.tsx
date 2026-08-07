@@ -2,12 +2,11 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useId } from 'react'
 import {
   type HttpStatusCode,
   type StatusFamily_,
   getFamilyColor,
-  HTTP_STATUS_CODES,
   getLocalizedStatus,
   getLocalizedFamily,
 } from '@/lib/http-status-data'
@@ -16,6 +15,11 @@ import { useLanguage } from '@/lib/language-context'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { RequestFlow } from '@/components/request-flow'
 import { HttpExample, HttpResponse } from '@/components/code-block'
+import { FetchCodeExample } from '@/components/fetch-code-example'
+import { CurlExample } from '@/components/curl-example'
+import { TimelineDemo } from '@/components/timeline-demo'
+import { RelatedCodes } from '@/components/related-codes'
+import { FavoriteButton } from '@/components/favorite-button'
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,7 +31,6 @@ import {
   Wifi,
   AlertTriangle,
   CheckCircle2,
-  Star,
 } from 'lucide-react'
 import { useFavorites } from '@/lib/favorites-context'
 
@@ -62,6 +65,7 @@ export function StatusDetailClient({
   const { lang } = useLanguage()
   const t = useTranslation(lang)
   const [activeTab, setActiveTab] = useState<Tab>('overview')
+  const tabsId = useId()
 
   const { isFavorite, toggleFavorite } = useFavorites()
 
@@ -84,7 +88,6 @@ export function StatusDetailClient({
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Top nav */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -128,7 +131,6 @@ export function StatusDetailClient({
       </header>
 
       <div className="max-w-6xl mx-auto px-4 py-8 flex gap-8">
-        {/* Sidebar */}
         <aside className="hidden lg:block w-56 flex-shrink-0">
           <div className="sticky top-24 space-y-4">
             <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest px-1">
@@ -168,9 +170,7 @@ export function StatusDetailClient({
           </div>
         </aside>
 
-        {/* Main content */}
         <main className="flex-1 min-w-0 space-y-6">
-          {/* Header card */}
           <div
             className="rounded-2xl border p-6 relative overflow-hidden"
             style={{ borderColor: `${color}30`, background: `${color}06` }}
@@ -208,22 +208,15 @@ export function StatusDetailClient({
                     {status.name}
                   </span>
                 </div>
-                
-                <button
-                  onClick={() => toggleFavorite(status.code)}
-                  className="p-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border transition-all duration-200 flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer"
-                  style={{
-                    color: isFav ? '#eab308' : '#5a6a80',
-                    borderColor: isFav ? '#eab30850' : '#1e2638',
-                    background: isFav ? '#eab30815' : 'transparent',
-                  }}
-                  title={isFav ? t.favorites.remove : t.favorites.add}
-                >
-                  <Star size={14} fill={isFav ? '#eab308' : 'none'} className="transition-transform duration-200 hover:scale-110" />
-                  <span className="hidden sm:inline">
-                    {isFav ? t.favorites.remove : t.favorites.add}
-                  </span>
-                </button>
+
+                <FavoriteButton
+                  isFavorite={isFav}
+                  onToggle={() => toggleFavorite(status.code)}
+                  addLabel={t.favorites.add}
+                  removeLabel={t.favorites.remove}
+                  size="md"
+                  showLabel
+                />
               </div>
 
               <p className="text-base text-muted-foreground italic mb-4">
@@ -240,11 +233,18 @@ export function StatusDetailClient({
             </div>
           </div>
 
-          {/* Tabs */}
-          <div className="flex gap-1 border-b border-border">
+          <div
+            role="tablist"
+            aria-label={t.detail.tabs.overview}
+            className="flex gap-1 border-b border-border"
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                id={`${tabsId}-tab-${tab.id}`}
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`${tabsId}-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className="flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium transition-all relative -mb-px"
                 style={
@@ -259,10 +259,14 @@ export function StatusDetailClient({
             ))}
           </div>
 
-          {/* Tab content */}
-          <div className="animate-slide-up">
+          <div className="motion-safe:animate-slide-up">
             {activeTab === 'overview' && (
-              <div className="space-y-6">
+              <div
+                id={`${tabsId}-panel-overview`}
+                role="tabpanel"
+                aria-labelledby={`${tabsId}-tab-overview`}
+                className="space-y-6"
+              >
                 <div className="rounded-xl border border-border bg-card p-5">
                   <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                     <Lightbulb size={14} style={{ color }} />
@@ -298,7 +302,6 @@ export function StatusDetailClient({
                       path={status.requestExample.path}
                       headers={status.requestExample.headers}
                       body={status.requestExample.body}
-                      label="REQUEST"
                     />
                     <HttpResponse
                       statusCode={status.code}
@@ -313,7 +316,12 @@ export function StatusDetailClient({
             )}
 
             {activeTab === 'request' && (
-              <div className="space-y-6">
+              <div
+                id={`${tabsId}-panel-request`}
+                role="tabpanel"
+                aria-labelledby={`${tabsId}-tab-request`}
+                className="space-y-6"
+              >
                 <div>
                   <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                     <Code2 size={14} style={{ color }} />
@@ -361,7 +369,12 @@ export function StatusDetailClient({
             )}
 
             {activeTab === 'tips' && (
-              <div className="space-y-5">
+              <div
+                id={`${tabsId}-panel-tips`}
+                role="tabpanel"
+                aria-labelledby={`${tabsId}-tab-tips`}
+                className="space-y-5"
+              >
                 <div className="rounded-xl border border-border bg-card p-5">
                   <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                     <CheckCircle2 size={14} style={{ color }} />
@@ -371,7 +384,7 @@ export function StatusDetailClient({
                     {status.tips.map((tip, i) => (
                       <li
                         key={i}
-                        className="flex items-start gap-3 text-sm text-muted-foreground leading-relaxed animate-slide-up"
+                        className="flex items-start gap-3 text-sm text-muted-foreground leading-relaxed motion-safe:animate-slide-up"
                         style={{ animationDelay: `${i * 80}ms` }}
                       >
                         <span
@@ -412,14 +425,18 @@ export function StatusDetailClient({
             )}
 
             {activeTab === 'demo' && (
-              <div className="space-y-6">
+              <div
+                id={`${tabsId}-panel-demo`}
+                role="tabpanel"
+                aria-labelledby={`${tabsId}-tab-demo`}
+                className="space-y-6"
+              >
                 <RequestFlow status={status} color={color} />
                 <TimelineDemo status={status} color={color} />
               </div>
             )}
           </div>
 
-          {/* Prev / Next navigation */}
           <div className="flex gap-3 pt-4 border-t border-border">
             {prev ? (
               <Link
@@ -454,236 +471,6 @@ export function StatusDetailClient({
             ) : <div className="flex-1" />}
           </div>
         </main>
-      </div>
-    </div>
-  )
-}
-
-// ─── Sub-components ─────────────────────────────────────────────────────────
-
-function FetchCodeExample({ status, color }: { status: HttpStatusCode; color: string }) {
-  const { method, path } = status.requestExample
-  const hasBody = !!status.requestExample.body
-
-  const code = `async function fetchData() {
-  const response = await fetch('https://api.example.com${path}', {
-    method: '${method}',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer YOUR_TOKEN',
-    },${hasBody ? `
-    body: JSON.stringify({
-      // request body here
-    }),` : ''}
-  })
-
-  if (response.status === ${status.code}) {
-    ${status.animationType === 'success'
-      ? `const data = await response.json()
-    console.log('${status.code} ${status.name}:', data)
-    return data`
-      : status.animationType === 'redirect'
-      ? `// Browser follows redirect automatically
-    // For manual redirect handling:
-    const location = response.headers.get('Location')
-    console.log('Redirect to:', location)`
-      : status.animationType === 'client-error'
-      ? `const error = await response.json()
-    console.error('Client error:', error.message)
-    throw new Error(\`${status.code}: \${error.message}\`)`
-      : `const error = await response.json()
-    console.error('Server error:', error.message)
-    // Consider retrying with exponential backoff`
-    }
-  }
-
-  if (!response.ok) {
-    throw new Error(\`HTTP error: \${response.status}\`)
-  }
-
-  return response.json()
-}`
-
-  return (
-    <div className="rounded-xl border border-border overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-[#0f1218]">
-        <div className="flex gap-1.5">
-          <div className="w-3 h-3 rounded-full bg-[#ef4444]/60" />
-          <div className="w-3 h-3 rounded-full bg-[#f59e0b]/60" />
-          <div className="w-3 h-3 rounded-full bg-[#22c55e]/60" />
-        </div>
-        <span className="text-xs font-mono text-muted-foreground">fetchData.ts</span>
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border" style={{ color, borderColor: `${color}40`, background: `${color}10` }}>
-          TYPESCRIPT
-        </span>
-      </div>
-      <div className="overflow-x-auto bg-[#090b10]">
-        <pre className="code-block p-4 text-xs leading-relaxed">
-          <code className="text-[#e8ecf4]">
-            {code.split('\n').map((line, i) => (
-              <div key={i}>
-                <HighlightedLine line={line} statusCode={status.code} color={color} />
-              </div>
-            ))}
-          </code>
-        </pre>
-      </div>
-    </div>
-  )
-}
-
-function HighlightedLine({ line, statusCode, color }: { line: string; statusCode: number; color: string }) {
-  const isStatusLine = line.includes(`response.status === ${statusCode}`)
-  if (isStatusLine) {
-    return (
-      <span>
-        {line.replace(String(statusCode), '')}
-        <span style={{ color, fontWeight: 700 }}>{statusCode}</span>
-        {')'}{' {'}
-      </span>
-    )
-  }
-  const highlighted = line
-    .replace(/\b(async|await|const|function|return|if|throw|new)\b/g, `<kw>$1</kw>`)
-    .replace(/\b(true|false|null|undefined)\b/g, `<bool>$1</bool>`)
-    .replace(/'([^']*)'/g, `<str>'$1'</str>`)
-    .replace(/`([^`]*)`/g, `<tmpl>\`$1\`</tmpl>`)
-    .replace(/\/\/.+/g, `<cmt>$&</cmt>`)
-  return (
-    <span
-      dangerouslySetInnerHTML={{
-        __html: highlighted
-          .replace(/<kw>/g, '<span style="color:#7c6af7">').replace(/<\/kw>/g, '</span>')
-          .replace(/<bool>/g, '<span style="color:#7c6af7">').replace(/<\/bool>/g, '</span>')
-          .replace(/<str>/g, '<span style="color:#22c55e">').replace(/<\/str>/g, '</span>')
-          .replace(/<tmpl>/g, '<span style="color:#22c55e">').replace(/<\/tmpl>/g, '</span>')
-          .replace(/<cmt>/g, '<span style="color:#3a4a5e">').replace(/<\/cmt>/g, '</span>'),
-      }}
-    />
-  )
-}
-
-function CurlExample({ status, color }: { status: HttpStatusCode; color: string }) {
-  const { method, path, headers, body } = status.requestExample
-  const lines = [`curl -X ${method} \\`, `  'https://api.example.com${path}' \\`]
-  if (headers) {
-    for (const [k, v] of Object.entries(headers)) lines.push(`  -H '${k}: ${v}' \\`)
-  }
-  if (body) {
-    lines.push(`  -d '${body.split('\n').join(' ')}'`)
-  } else {
-    lines[lines.length - 1] = lines[lines.length - 1].replace(' \\', '')
-  }
-  return (
-    <div className="rounded-xl border border-border overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-[#0f1218]">
-        <div className="flex gap-1.5">
-          <div className="w-3 h-3 rounded-full bg-[#ef4444]/60" />
-          <div className="w-3 h-3 rounded-full bg-[#f59e0b]/60" />
-          <div className="w-3 h-3 rounded-full bg-[#22c55e]/60" />
-        </div>
-        <span className="text-xs font-mono text-muted-foreground">terminal</span>
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border" style={{ color, borderColor: `${color}40`, background: `${color}10` }}>BASH</span>
-      </div>
-      <div className="overflow-x-auto bg-[#090b10]">
-        <pre className="code-block p-4 text-xs leading-relaxed">
-          <code>
-            {lines.map((line, i) => {
-              const isCurl = line.startsWith('curl')
-              const isHeader = line.trim().startsWith('-H')
-              const isData = line.trim().startsWith('-d')
-              const isUrl = line.trim().startsWith("'https")
-              return (
-                <div key={i}>
-                  {isCurl && (<><span style={{ color }} className="font-semibold">curl</span><span className="text-[#7c6af7]"> -X</span><span className="text-[#f59e0b]"> {method}</span><span className="text-muted-foreground"> \</span></>)}
-                  {isUrl && (<><span className="text-muted-foreground">{'  '}</span><span className="text-[#22c55e]">{line.trim().replace(' \\', '')}</span>{line.includes('\\') && <span className="text-muted-foreground"> \</span>}</>)}
-                  {isHeader && (<><span className="text-muted-foreground">{'  '}</span><span className="text-[#7c6af7]">-H</span><span className="text-[#22c55e]"> {line.trim().replace('-H ', '').replace(' \\', '')}</span>{line.includes('\\') && <span className="text-muted-foreground"> \</span>}</>)}
-                  {isData && (<><span className="text-muted-foreground">{'  '}</span><span className="text-[#7c6af7]">-d</span><span className="text-[#a78bfa]"> {line.trim().replace('-d ', '')}</span></>)}
-                </div>
-              )
-            })}
-          </code>
-        </pre>
-      </div>
-    </div>
-  )
-}
-
-function TimelineDemo({ status, color }: { status: HttpStatusCode; color: string }) {
-  const { lang } = useLanguage()
-  const t = useTranslation(lang)
-  const tl = t.detail.timeline
-  const base = [
-    { label: tl.clientPreparesLabel, detail: tl.clientPrepares(status.requestExample.method, status.requestExample.path), code: `${status.requestExample.method} ${status.requestExample.path}`, isKey: false },
-    { label: tl.sentOverNetwork, detail: tl.sentOverNetworkDetail, code: null, isKey: false },
-    { label: tl.serverReceives, detail: tl.serverReceivesDetail, code: null, isKey: false },
-  ]
-  const middle =
-    status.animationType === 'success' ? [{ label: tl.handlerSuccess, detail: tl.handlerSuccessDetail, code: null, isKey: false }]
-    : status.animationType === 'redirect' ? [{ label: tl.redirectDecision, detail: tl.redirectDecisionDetail, code: `Location: ${(status.responseExample.headers as Record<string,string>)?.Location ?? '/new-url'}`, isKey: false }]
-    : status.animationType === 'client-error' ? [{ label: tl.requestFails, detail: tl.requestFailsDetail, code: null, isKey: false }]
-    : [{ label: tl.serverError, detail: tl.serverErrorDetail, code: null, isKey: false }]
-  const end = [
-    { label: tl.responseLabel(status.code, status.name), detail: tl.responseDetail, code: `HTTP/1.1 ${status.code} ${status.name}`, isKey: true },
-    { label: tl.clientHandles, detail: status.animationType === 'success' ? tl.clientHandlesSuccess : status.animationType === 'redirect' ? tl.clientHandlesRedirect : tl.clientHandlesError, code: null, isKey: false },
-  ]
-  const steps = [...base, ...middle, ...end]
-
-  return (
-    <div className="rounded-xl border border-border bg-card p-5">
-      <h3 className="text-sm font-semibold text-foreground mb-5 flex items-center gap-2">
-        <Play size={14} style={{ color }} />
-        {t.detail.demo.requestTimeline}
-      </h3>
-      <div className="space-y-0">
-        {steps.map((step, i) => (
-          <div key={i} className="flex items-start gap-4 pb-4 animate-slide-up" style={{ animationDelay: `${i * 120}ms` }}>
-            <div className="flex flex-col items-center flex-shrink-0">
-              <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold z-10" style={{ background: step.isKey ? `${color}20` : '#161b26', color: step.isKey ? color : '#5a6a80', border: `1px solid ${step.isKey ? color + '40' : '#1e2638'}` }}>
-                {i + 1}
-              </div>
-              {i < steps.length - 1 && <div className="w-px flex-1 min-h-4 mt-1" style={{ background: '#1e2638' }} />}
-            </div>
-            <div className="pt-1 pb-2">
-              <div className="text-xs font-semibold mb-0.5" style={{ color: step.isKey ? color : '#e8ecf4' }}>{step.label}</div>
-              <p className="text-xs text-muted-foreground leading-relaxed">{step.detail}</p>
-              {step.code && <code className="text-[10px] font-mono px-2 py-0.5 rounded mt-1.5 inline-block" style={{ background: `${color}10`, color, border: `1px solid ${color}20` }}>{step.code}</code>}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function RelatedCodes({ status }: { status: HttpStatusCode }) {
-  const { lang } = useLanguage()
-  const t = useTranslation(lang)
-  const related: Record<number, number[]> = {
-    200: [201, 204, 206], 201: [200, 204, 422], 204: [200, 201], 206: [200, 416],
-    301: [302, 307, 308], 302: [301, 307], 304: [200, 206], 307: [301, 302],
-    400: [422, 401, 403], 401: [403, 400], 403: [401, 404], 404: [400, 410],
-    405: [400, 501], 422: [400, 409], 429: [503, 503],
-    500: [502, 503, 504], 502: [500, 503, 504], 503: [500, 502, 429], 504: [500, 502, 503],
-    418: [400, 501],
-  }
-  const relatedCodes = (related[status.code] ?? [])
-    .map((code) => HTTP_STATUS_CODES.find((s) => s.code === code))
-    .filter(Boolean) as HttpStatusCode[]
-  if (relatedCodes.length === 0) return null
-  return (
-    <div className="rounded-xl border border-border bg-card p-5">
-      <h3 className="text-sm font-semibold text-foreground mb-4">{t.detail.tips.relatedCodes}</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {relatedCodes.map((r) => {
-          const c = getFamilyColor(r.family)
-          return (
-            <Link key={r.code} href={`/status/${r.code}`} className="flex items-center gap-3 p-3 rounded-lg border border-border hover:border-primary/30 transition-colors group">
-              <span className="text-lg font-bold font-mono" style={{ color: c }}>{r.code}</span>
-              <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors">{r.name}</span>
-            </Link>
-          )
-        })}
       </div>
     </div>
   )

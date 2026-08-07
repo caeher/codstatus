@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { type HttpStatusCode } from '@/lib/http-status-data'
+import { METHOD_COLORS } from '@/lib/constants'
+import { useTranslation } from '@/lib/i18n'
 import { useLanguage } from '@/lib/language-context'
 
 interface RequestFlowProps {
@@ -13,6 +15,8 @@ type AnimationState = 'idle' | 'sending' | 'processing' | 'responding' | 'done'
 
 export function RequestFlow({ status, color }: RequestFlowProps) {
   const { lang } = useLanguage()
+  const t = useTranslation(lang)
+  const rf = t.requestFlow
   const [animState, setAnimState] = useState<AnimationState>('idle')
   const [packetPos, setPacketPos] = useState(0)
   const [responsePos, setResponsePos] = useState(0)
@@ -75,33 +79,33 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
   }, [animState])
 
   const statusColor = isError ? '#ef4444' : isRedirect ? '#f59e0b' : isInfo ? '#7c6af7' : '#22c55e'
-  const methodColor: Record<string, string> = {
-    GET: '#5b8dee',
-    POST: '#22c55e',
-    PUT: '#f59e0b',
-    PATCH: '#a78bfa',
-    DELETE: '#ef4444',
-    BREW: '#f97316',
-  }
-  const mc = methodColor[status.requestExample.method] ?? '#a0aec0'
+  const mc = METHOD_COLORS[status.requestExample.method] ?? '#a0aec0'
+
+  const doneMessage = isError
+    ? rf.error(status.name)
+    : isRedirect
+      ? rf.redirect(
+          (status.responseExample.headers as Record<string, string>)?.Location ?? 'new location',
+        )
+      : isInfo
+        ? rf.informational(status.name)
+        : rf.success(status.name)
 
   return (
     <div className="rounded-xl border border-border bg-card p-5 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground tracking-wide uppercase">
-          {lang === 'es' ? 'Flujo de Petición / Respuesta' : 'Request / Response Flow'}
+          {rf.title}
         </h3>
         <button
           onClick={runAnimation}
           className="text-xs px-3 py-1 rounded-md border border-border hover:border-primary/50 hover:text-primary text-muted-foreground transition-colors"
         >
-          {lang === 'es' ? 'Reiniciar' : 'Replay'}
+          {rf.replay}
         </button>
       </div>
 
-      {/* Diagram */}
       <div className="relative flex items-center gap-0 h-24">
-        {/* Client box */}
         <div
           className="flex-shrink-0 w-24 h-16 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all duration-300"
           style={{
@@ -109,17 +113,14 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
             background: animState === 'done' ? (isError ? '#ef44440a' : '#22c55e0a') : '#0f1218',
           }}
         >
-          <div className="text-2xl select-none">💻</div>
-          <span className="text-[10px] font-mono text-muted-foreground">{lang === 'es' ? 'CLIENTE' : 'CLIENT'}</span>
+          <div className="text-2xl select-none" aria-hidden="true">💻</div>
+          <span className="text-[10px] font-mono text-muted-foreground">{rf.client}</span>
         </div>
 
-        {/* Track */}
         <div className="flex-1 relative h-8 mx-1">
-          {/* Track line */}
           <div className="absolute top-1/2 left-0 right-0 h-px bg-border -translate-y-3" />
           <div className="absolute top-1/2 left-0 right-0 h-px bg-border translate-y-2" />
 
-          {/* Request packet */}
           {(animState === 'sending' || animState === 'processing' || animState === 'responding' || animState === 'done') && (
             <div
               className="absolute -translate-y-5 transition-none"
@@ -132,14 +133,12 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
                 <span style={{ color: mc }}>{status.requestExample.method}</span>
                 <span className="text-muted-foreground truncate max-w-[80px]">{status.requestExample.path}</span>
               </div>
-              {/* Arrow */}
               {animState === 'sending' && (
                 <div className="absolute -right-2 top-1/2 -translate-y-1/2 text-muted-foreground text-[10px]">›</div>
               )}
             </div>
           )}
 
-          {/* Response packet */}
           {(animState === 'responding' || animState === 'done') && (
             <div
               className="absolute transition-none"
@@ -155,7 +154,6 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
           )}
         </div>
 
-        {/* Server box */}
         <div
           className="flex-shrink-0 w-24 h-16 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all duration-300"
           style={{
@@ -165,21 +163,20 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
         >
           {animState === 'processing' ? (
             <>
-              <div className="text-2xl animate-spin-slow select-none">⚙️</div>
+              <div className="text-2xl motion-safe:animate-spin-slow select-none" aria-hidden="true">⚙️</div>
               <span className="text-[10px] font-mono" style={{ color: statusColor }}>
                 {dots || '.'}
               </span>
             </>
           ) : (
             <>
-              <div className="text-2xl select-none">🖥️</div>
-              <span className="text-[10px] font-mono text-muted-foreground">{lang === 'es' ? 'SERVIDOR' : 'SERVER'}</span>
+              <div className="text-2xl select-none" aria-hidden="true">🖥️</div>
+              <span className="text-[10px] font-mono text-muted-foreground">{rf.server}</span>
             </>
           )}
         </div>
       </div>
 
-      {/* Status display */}
       <div className="flex items-center gap-3 pt-1 border-t border-border">
         <div
           className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-mono font-semibold"
@@ -192,21 +189,11 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
           {status.code}
         </div>
         <div className="text-sm text-muted-foreground">
-          {animState === 'idle' && (lang === 'es' ? 'Esperando para enviar petición...' : 'Waiting to send request...')}
-          {animState === 'sending' && (lang === 'es' ? 'Enviando petición al servidor...' : 'Sending request to server...')}
-          {animState === 'processing' && (lang === 'es' ? `Servidor procesando${dots}` : `Server processing${dots}`)}
-          {animState === 'responding' && (lang === 'es' ? 'Servidor enviando respuesta...' : 'Server sending response...')}
-          {animState === 'done' && (
-            <span style={{ color: statusColor }}>
-              {isError
-                ? `Error: ${status.name}`
-                : isRedirect
-                ? `${lang === 'es' ? 'Redirección' : 'Redirect'} → ${(status.responseExample.headers as Record<string, string>)?.Location ?? 'new location'}`
-                : isInfo
-                ? `${lang === 'es' ? 'Informativo' : 'Informational'}: ${status.name}`
-                : `${lang === 'es' ? 'Éxito' : 'Success'}: ${status.name}`}
-            </span>
-          )}
+          {animState === 'idle' && rf.waiting}
+          {animState === 'sending' && rf.sending}
+          {animState === 'processing' && `${rf.processing}${dots}`}
+          {animState === 'responding' && rf.responding}
+          {animState === 'done' && <span style={{ color: statusColor }}>{doneMessage}</span>}
         </div>
       </div>
     </div>

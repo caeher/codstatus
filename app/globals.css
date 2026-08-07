@@ -158,6 +158,20 @@
 .animate-bounce-x { animation: bounce-x 1s ease-in-out infinite; }
 .animate-data-stream { animation: data-stream 2s ease infinite; }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-up,
+  .animate-slide-in-right,
+  .animate-pulse-ring,
+  .animate-spin-slow,
+  .animate-blink,
+  .animate-bounce-x,
+  .animate-data-stream,
+  .motion-safe\:animate-slide-up,
+  .motion-safe\:animate-spin-slow {
+    animation: none !important;
+  }
+}
+
 /* Stagger delays */
 .delay-75 { animation-delay: 75ms; }
 .delay-150 { animation-delay: 150ms; }
