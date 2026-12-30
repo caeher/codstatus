@@ -1,4 +1,5 @@
 import { type Lang } from './i18n'
+import { IDEMPOTENT_HTTP_METHODS, type AllowedHttpMethod } from './constants'
 
 export type StatusFamily = '1xx' | '2xx' | '3xx' | '4xx' | '5xx'
 
@@ -6,6 +7,10 @@ export interface HttpStatusCode {
   code: number
   name: string
   family: StatusFamily
+  /** Request methods that commonly produce this status */
+  methods: readonly AllowedHttpMethod[]
+  /** Heuristically cacheable, i.e. without explicit freshness headers (RFC 9110 §15.1) */
+  cacheable: boolean
   tagline: string
   description: string
   scenario: string
@@ -82,12 +87,19 @@ export const STATUS_FAMILIES: StatusFamily_[] = [
   },
 ]
 
+const SAFE_READ_METHODS = ['GET', 'HEAD'] as const
+const BODY_METHODS = ['POST', 'PUT', 'PATCH'] as const
+const WRITE_METHODS = [...BODY_METHODS, 'DELETE'] as const
+const COMMON_METHODS = [...SAFE_READ_METHODS, ...WRITE_METHODS] as const
+
 export const HTTP_STATUS_CODES: HttpStatusCode[] = [
   // ─── 1xx ───────────────────────────────────────────────────────────────────
   {
     code: 100,
     name: 'Continue',
     family: '1xx',
+    methods: BODY_METHODS,
+    cacheable: false,
     tagline: 'Keep going, I\'m ready',
     description:
       'The server has received the request headers and the client should proceed to send the request body. Used when clients send an "Expect: 100-continue" header to check if the server will accept the request before sending a large payload.',
@@ -117,6 +129,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 101,
     name: 'Switching Protocols',
     family: '1xx',
+    methods: ['GET'],
+    cacheable: false,
     tagline: 'Upgrading the connection',
     description:
       'The server is switching protocols as requested by the client via the Upgrade header. Most commonly used when upgrading an HTTP connection to WebSocket for real-time bidirectional communication.',
@@ -151,6 +165,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 102,
     name: 'Processing',
     family: '1xx',
+    methods: ['POST', 'PROPFIND', 'COPY'],
+    cacheable: false,
     tagline: 'Working on it, please wait',
     description:
       'An interim response used to inform the client that the server has accepted the complete request, but has not yet completed it and no schema is available yet.',
@@ -175,6 +191,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 103,
     name: 'Early Hints',
     family: '1xx',
+    methods: ['GET'],
+    cacheable: false,
     tagline: 'Preload while I finish thinking',
     description:
       'Allows the server to send preliminary response headers while still preparing the final response. The browser can start preloading resources (CSS, JS, fonts) immediately, reducing perceived load time.',
@@ -204,6 +222,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 200,
     name: 'OK',
     family: '2xx',
+    methods: COMMON_METHODS,
+    cacheable: true,
     tagline: 'Everything went perfectly',
     description:
       'The most common success response. The request has succeeded. The meaning of the response depends on the HTTP method: GET returns the resource, POST returns the result of the action, PUT/PATCH returns the updated resource.',
@@ -230,6 +250,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 201,
     name: 'Created',
     family: '2xx',
+    methods: ['POST', 'PUT'],
+    cacheable: false,
     tagline: 'Resource successfully created',
     description:
       'The request was fulfilled and a new resource was created. The Location header typically points to the URL of the newly created resource. Used in response to POST or PUT requests.',
@@ -260,6 +282,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 202,
     name: 'Accepted',
     family: '2xx',
+    methods: WRITE_METHODS,
+    cacheable: false,
     tagline: 'Request received, processing later',
     description:
       'The request has been accepted for processing, but the processing has not been completed. The request might or might not eventually be acted upon, as it may be disallowed when processing actually takes place.',
@@ -290,6 +314,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 203,
     name: 'Non-Authoritative Information',
     family: '2xx',
+    methods: SAFE_READ_METHODS,
+    cacheable: true,
     tagline: 'Modified by a proxy',
     description:
       'The server successfully processed the request, but is returning information that may be from another source (like a proxy or cache) rather than directly from the origin server.',
@@ -318,6 +344,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 204,
     name: 'No Content',
     family: '2xx',
+    methods: ['PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    cacheable: true,
     tagline: 'Done, but nothing to return',
     description:
       'The server successfully processed the request but is not returning any content. Common for DELETE operations or updates where no response body is needed.',
@@ -343,6 +371,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 205,
     name: 'Reset Content',
     family: '2xx',
+    methods: ['POST'],
+    cacheable: false,
     tagline: 'Clear the form now',
     description:
       'The server successfully processed the request and requires that the requester reset the document view (e.g., clear a form) that caused the request to be sent.',
@@ -369,6 +399,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 206,
     name: 'Partial Content',
     family: '2xx',
+    methods: ['GET'],
+    cacheable: true,
     tagline: 'Here\'s the chunk you asked for',
     description:
       'The server is delivering only part of the resource due to a Range header sent by the client. Used for resumable downloads and streaming video.',
@@ -398,6 +430,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 207,
     name: 'Multi-Status',
     family: '2xx',
+    methods: ['PROPFIND', 'PROPPATCH', 'COPY'],
+    cacheable: false,
     tagline: 'Multiple operations, multiple statuses',
     description:
       'Provides status for multiple independent operations in a single XML/JSON payload. Usually used in WebDAV where one request performs multiple operations (like deleting or moving multiple files).',
@@ -424,6 +458,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 208,
     name: 'Already Reported',
     family: '2xx',
+    methods: ['PROPFIND'],
+    cacheable: false,
     tagline: 'Avoid repeating duplicate info',
     description:
       'Used inside a 207 Multi-Status response to avoid repeatedly listing the status of members of a binding or collection that have already been listed in an earlier part of the response.',
@@ -449,6 +485,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 226,
     name: 'IM Used',
     family: '2xx',
+    methods: ['GET'],
+    cacheable: false,
     tagline: 'Delta encoding successful',
     description:
       'The server has completed a GET request for the resource, and the response is a representation of the result of one or more instance-manipulations (deltas) applied to the current state.',
@@ -483,6 +521,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 300,
     name: 'Multiple Choices',
     family: '3xx',
+    methods: SAFE_READ_METHODS,
+    cacheable: true,
     tagline: 'Choose one of the options',
     description:
       'Indicates multiple options for the resource from which the client may select. For example, it can be used to present different format options for video, list different language translations, or suggest word alternatives.',
@@ -513,6 +553,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 301,
     name: 'Moved Permanently',
     family: '3xx',
+    methods: SAFE_READ_METHODS,
+    cacheable: true,
     tagline: 'This page has moved forever',
     description:
       'The resource has been permanently moved to a new URL. Search engines update their indexes. Browsers cache this redirect and go directly to the new URL on future visits.',
@@ -540,6 +582,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 302,
     name: 'Found',
     family: '3xx',
+    methods: ['GET', 'HEAD', 'POST'],
+    cacheable: false,
     tagline: 'Temporarily over here',
     description:
       'The resource is temporarily located at a different URL. Unlike 301, this redirect is not cached by browsers. The original URL should be used for future requests.',
@@ -569,6 +613,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 303,
     name: 'See Other',
     family: '3xx',
+    methods: ['POST', 'PUT', 'DELETE'],
+    cacheable: false,
     tagline: 'Redirecting to a GET endpoint',
     description:
       'The response to the request can be found under another URI and should be retrieved using a GET method. Used to redirect after a POST request so that reloading doesn\'t resubmit the form.',
@@ -595,6 +641,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 304,
     name: 'Not Modified',
     family: '3xx',
+    methods: SAFE_READ_METHODS,
+    cacheable: false,
     tagline: 'You already have the latest version',
     description:
       'The resource has not been modified since the version specified in the request headers (If-Modified-Since or If-None-Match). The client should use its cached version.',
@@ -626,6 +674,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 305,
     name: 'Use Proxy',
     family: '3xx',
+    methods: ['GET'],
+    cacheable: false,
     tagline: 'Access via the specified proxy',
     description:
       'The requested resource must be accessed through the proxy given by the Location field. Deprecated due to security concerns regarding in-browser proxy configuration.',
@@ -650,6 +700,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 307,
     name: 'Temporary Redirect',
     family: '3xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Same method, new temporary address',
     description:
       'Similar to 302, but guarantees the HTTP method is preserved. If a POST request gets a 307, the client sends a POST to the new URL (not a GET). Introduced to fix ambiguous 302 behavior.',
@@ -676,6 +728,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 308,
     name: 'Permanent Redirect',
     family: '3xx',
+    methods: COMMON_METHODS,
+    cacheable: true,
     tagline: 'Moved permanently, keep the method',
     description:
       'The resource has been permanently moved to the URL given by the Location header. Similar to 301, but guarantees that the HTTP method will not be changed (e.g. POST remains POST).',
@@ -704,6 +758,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 400,
     name: 'Bad Request',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Your request is malformed',
     description:
       'The server cannot process the request due to a client error — malformed syntax, invalid request message framing, or deceptive request routing. It\'s the client\'s fault.',
@@ -738,6 +794,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 401,
     name: 'Unauthorized',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Who are you? Please identify yourself',
     description:
       'The request requires authentication but the client hasn\'t provided valid credentials (or none at all). Despite the name "Unauthorized", it really means "Unauthenticated" — the client identity is unknown.',
@@ -767,6 +825,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 402,
     name: 'Payment Required',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Payment is needed to proceed',
     description:
       'Reserved for future use. The original intention was that this code might be used as part of some form of digital cash or micropayment scheme, but that has not happened, and this code is not usually used. However, some platforms use it for subscription walls.',
@@ -793,6 +853,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 403,
     name: 'Forbidden',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'I know who you are, but you can\'t',
     description:
       'The client is authenticated but does not have permission to access the requested resource. Unlike 401, re-authenticating won\'t help — the server understood the request but refuses to authorize it.',
@@ -819,6 +881,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 404,
     name: 'Not Found',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: true,
     tagline: 'Nothing here, ever',
     description:
       'The server cannot find the requested resource. The URL does not correspond to anything on the server. Could be permanent (the resource never existed) or temporary (temporarily removed).',
@@ -845,6 +909,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 405,
     name: 'Method Not Allowed',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: true,
     tagline: 'Wrong method for this endpoint',
     description:
       'The HTTP method used is not allowed for the requested resource. The server must return an Allow header listing the supported methods.',
@@ -873,6 +939,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 406,
     name: 'Not Acceptable',
     family: '4xx',
+    methods: SAFE_READ_METHODS,
+    cacheable: false,
     tagline: 'Cannot generate acceptable representation',
     description:
       'The target resource does not have a current representation that would be acceptable to the user agent, according to the Accept-* headers sent in the request.',
@@ -899,6 +967,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 407,
     name: 'Proxy Authentication Required',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Authenticate with the proxy first',
     description:
       'Similar to 401 Unauthorized, but indicates that the client must first authenticate itself with the proxy in order to gain access.',
@@ -926,6 +996,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 408,
     name: 'Request Timeout',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'You took too long to send the request',
     description:
       'The server timed out waiting for the request from the client. The client did not produce a request within the time that the server was prepared to wait.',
@@ -951,6 +1023,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 409,
     name: 'Conflict',
     family: '4xx',
+    methods: WRITE_METHODS,
+    cacheable: false,
     tagline: 'State conflict, resolve and try again',
     description:
       'The request could not be completed due to a conflict with the current state of the target resource. This code is used in situations where the user might be able to resolve the conflict and resubmit the request.',
@@ -978,6 +1052,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 410,
     name: 'Gone',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: true,
     tagline: 'Resource is gone and won\'t be back',
     description:
       'The target resource is no longer available at the origin server and this condition is likely to be permanent. Used when resources have been intentionally removed and should be purged.',
@@ -1003,6 +1079,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 411,
     name: 'Length Required',
     family: '4xx',
+    methods: BODY_METHODS,
+    cacheable: false,
     tagline: 'Content-Length header is missing',
     description:
       'The server refuses to accept the request without a defined Content-Length header in the request.',
@@ -1030,6 +1108,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 412,
     name: 'Precondition Failed',
     family: '4xx',
+    methods: ['PUT', 'PATCH', 'DELETE'],
+    cacheable: false,
     tagline: 'One of your preconditions failed',
     description:
       'One or more conditions given in the request header fields evaluated to false when tested on the server. Used for optimistic locking.',
@@ -1057,6 +1137,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 413,
     name: 'Payload Too Large',
     family: '4xx',
+    methods: BODY_METHODS,
+    cacheable: false,
     tagline: 'Your request body is too big',
     description:
       'The server is refusing to process a request because the request payload is larger than the server is willing or able to process.',
@@ -1086,6 +1168,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 414,
     name: 'URI Too Long',
     family: '4xx',
+    methods: SAFE_READ_METHODS,
+    cacheable: true,
     tagline: 'The URL requested is too long',
     description:
       'The server is refusing to service the request because the request-target (URL) is longer than the server is willing to interpret.',
@@ -1111,6 +1195,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 415,
     name: 'Unsupported Media Type',
     family: '4xx',
+    methods: BODY_METHODS,
+    cacheable: false,
     tagline: 'Unsupported format or media type',
     description:
       'The origin server is refusing to service the request because the payload is in a format not supported by this method on the target resource.',
@@ -1138,6 +1224,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 416,
     name: 'Range Not Satisfiable',
     family: '4xx',
+    methods: ['GET'],
+    cacheable: false,
     tagline: 'Requested byte range is invalid',
     description:
       'The client requested a byte range that cannot be satisfied by the server (e.g. range starts after the end of the file or is out of bounds).',
@@ -1163,6 +1251,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 417,
     name: 'Expectation Failed',
     family: '4xx',
+    methods: BODY_METHODS,
+    cacheable: false,
     tagline: 'Expectation in header could not be met',
     description:
       'The expectation given in the Expect request-header field could not be met by at least one of the inbound servers.',
@@ -1188,6 +1278,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 418,
     name: "I'm a Teapot",
     family: '4xx',
+    methods: ['BREW'],
+    cacheable: false,
     tagline: 'A classic internet easter egg',
     description:
       'Any attempt to brew coffee with a teapot should result in the error code 418 I\'m a teapot. Defined in RFC 2324 as an April Fools\' joke in 1998, but now preserved as part of the HTTP spec.',
@@ -1214,6 +1306,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 421,
     name: 'Misdirected Request',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Sent to a server unable to respond',
     description:
       'The request was directed at a server that is not able to produce a response (e.g. due to connection reuse on different hosts).',
@@ -1240,6 +1334,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 422,
     name: 'Unprocessable Entity',
     family: '4xx',
+    methods: BODY_METHODS,
+    cacheable: false,
     tagline: 'Valid syntax, invalid semantics',
     description:
       'The request is well-formed (valid JSON/XML) but contains semantic errors that prevent the server from processing it. The data is structurally correct but logically invalid.',
@@ -1267,6 +1363,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 423,
     name: 'Locked',
     family: '4xx',
+    methods: ['PUT', 'PATCH', 'DELETE', 'PROPPATCH', 'COPY'],
+    cacheable: false,
     tagline: 'The resource is locked and inaccessible',
     description:
       'The source or destination resource of a method is locked. Used in WebDAV protocol to lock files during editing.',
@@ -1292,6 +1390,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 424,
     name: 'Failed Dependency',
     family: '4xx',
+    methods: ['PROPPATCH'],
+    cacheable: false,
     tagline: 'Dependency failed, request aborted',
     description:
       'The method could not be performed on the resource because the requested action depended on another action and that action failed. Used in WebDAV.',
@@ -1317,6 +1417,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 425,
     name: 'Too Early',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Request sent too early over TLS',
     description:
       'The server is unwilling to risk processing a request that might be replayed (e.g. during TLS early data handshake).',
@@ -1343,6 +1445,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 426,
     name: 'Upgrade Required',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Upgrade to a newer protocol',
     description:
       'The server refuses to perform the request using the current protocol but might be willing to do so after the client upgrades to a different protocol.',
@@ -1371,6 +1475,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 428,
     name: 'Precondition Required',
     family: '4xx',
+    methods: ['PUT', 'PATCH', 'DELETE'],
+    cacheable: false,
     tagline: 'Server requires conditional request',
     description:
       'The origin server requires the request to be conditional. Prevents the \'lost update\' problem, where a client GETs a resource\'s state, modifies it, and PUTs it back, while a third party has modified the state.',
@@ -1398,6 +1504,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 429,
     name: 'Too Many Requests',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Slow down, you\'re being rate limited',
     description:
       'The user has sent too many requests in a given time window. Used to implement rate limiting and protect APIs from abuse. The response should include how long to wait before retrying.',
@@ -1430,6 +1538,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 431,
     name: 'Request Header Fields Too Large',
     family: '4xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Your headers are too large',
     description:
       'The server refuses to process the request because either an individual header field, or all the header fields collectively, are too large.',
@@ -1455,6 +1565,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 451,
     name: 'Unavailable For Legal Reasons',
     family: '4xx',
+    methods: SAFE_READ_METHODS,
+    cacheable: false,
     tagline: 'Blocked due to legal demands',
     description:
       'The server operator has received a legal demand to deny access to a resource or a set of resources. Reference to Fahrenheit 451.',
@@ -1482,6 +1594,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 500,
     name: 'Internal Server Error',
     family: '5xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Something broke on our end',
     description:
       'A generic server-side error indicating something went wrong that the server doesn\'t know how to handle more specifically. Usually caused by unhandled exceptions, bugs, or unexpected states.',
@@ -1508,6 +1622,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 501,
     name: 'Not Implemented',
     family: '5xx',
+    methods: COMMON_METHODS,
+    cacheable: true,
     tagline: 'We don\'t support this action yet',
     description:
       'The server does not support the functionality required to fulfill the request. This is the appropriate response when the server does not recognize the request method.',
@@ -1534,6 +1650,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 502,
     name: 'Bad Gateway',
     family: '5xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'The upstream server returned garbage',
     description:
       'A server acting as a gateway or proxy received an invalid response from the upstream server. The proxy is working, but the backend it\'s talking to is not responding correctly.',
@@ -1559,6 +1677,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 503,
     name: 'Service Unavailable',
     family: '5xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Down for maintenance or overloaded',
     description:
       'The server is temporarily unable to handle the request, usually due to maintenance or overload. Include a Retry-After header if the downtime is expected to be brief.',
@@ -1578,7 +1698,7 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     tips: [
       'Include Retry-After to tell clients when to retry',
       'Use for planned maintenance windows',
-      'Correctly cacheable (unlike 500) — CDNs can cache the error page',
+      'Not cacheable by default — CDNs only store it with explicit Cache-Control headers',
     ],
     useCase: 'Maintenance windows, server overload, circuit breaker pattern',
     animationType: 'server-error',
@@ -1587,6 +1707,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 504,
     name: 'Gateway Timeout',
     family: '5xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'The upstream took too long',
     description:
       'A gateway or proxy did not receive a timely response from an upstream server. The gateway gave up waiting. The request may or may not have been processed by the backend.',
@@ -1614,6 +1736,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 505,
     name: 'HTTP Version Not Supported',
     family: '5xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'HTTP version is not supported',
     description:
       'The server does not support, or refuses to support, the major version of HTTP that was used in the request message.',
@@ -1639,6 +1763,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 506,
     name: 'Variant Also Negotiates',
     family: '5xx',
+    methods: SAFE_READ_METHODS,
+    cacheable: false,
     tagline: 'Circular content negotiation detected',
     description:
       'Transparent content negotiation for the request results in a circular reference, making the chosen variant an inappropriate negotiator.',
@@ -1663,6 +1789,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 507,
     name: 'Insufficient Storage',
     family: '5xx',
+    methods: ['POST', 'PUT', 'PATCH', 'PROPPATCH', 'COPY'],
+    cacheable: false,
     tagline: 'Out of disk space or storage',
     description:
       'The server is unable to store the representation needed to complete the request. Used in WebDAV.',
@@ -1688,6 +1816,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 508,
     name: 'Loop Detected',
     family: '5xx',
+    methods: ['PROPFIND', 'COPY'],
+    cacheable: false,
     tagline: 'Infinite loop detected in operation',
     description:
       'The server terminated an operation because it encountered an infinite loop while processing a WebDAV request with "Depth: infinity".',
@@ -1713,6 +1843,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 510,
     name: 'Not Extended',
     family: '5xx',
+    methods: COMMON_METHODS,
+    cacheable: false,
     tagline: 'Further extensions required',
     description:
       'Further extensions to the request are required for the server to fulfill it.',
@@ -1737,6 +1869,8 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
     code: 511,
     name: 'Network Authentication Required',
     family: '5xx',
+    methods: ['GET'],
+    cacheable: false,
     tagline: 'Log in to the network first',
     description:
       'The client needs to authenticate to gain network access. Used by intercepting proxies to control access to the network (e.g. Wi-Fi captive portals).',
@@ -1763,6 +1897,14 @@ export const HTTP_STATUS_CODES: HttpStatusCode[] = [
   },
 ]
 
+/**
+ * Idempotency belongs to the request method, not the status code, so it is
+ * derived: true when every method that commonly yields the code is idempotent.
+ */
+export function isIdempotentStatus(status: HttpStatusCode): boolean {
+  return status.methods.every((m) => IDEMPOTENT_HTTP_METHODS.has(m))
+}
+
 export function getStatusByCode(code: number): HttpStatusCode | undefined {
   return HTTP_STATUS_CODES.find((s) => s.code === code)
 }
@@ -1772,14 +1914,7 @@ export function getStatusesByFamily(family: StatusFamily): HttpStatusCode[] {
 }
 
 export function getFamilyColor(family: StatusFamily): string {
-  const map: Record<StatusFamily, string> = {
-    '1xx': '#7c6af7',
-    '2xx': '#22c55e',
-    '3xx': '#f59e0b',
-    '4xx': '#f97316',
-    '5xx': '#ef4444',
-  }
-  return map[family]
+  return `var(--status-${family})`
 }
 
 export function getFamilyMeta(family: StatusFamily) {
@@ -2463,7 +2598,7 @@ export const STATUS_TRANSLATIONS: Record<Lang, Record<number, Partial<HttpStatus
       tips: [
         'Incluye Retry-After para indicar a los clientes cuándo reintentar',
         'Utilízalo para ventanas de mantenimiento programadas',
-        'Almacenable en caché correctamente (a diferencia de 500) — las CDNs pueden almacenar la página de error',
+        'No se almacena en caché por defecto — las CDNs solo la guardan con cabeceras Cache-Control explícitas',
       ]
     },
     504: {

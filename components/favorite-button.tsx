@@ -1,7 +1,7 @@
 'use client'
 
 import { Star } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { alpha, cn } from '@/lib/utils'
 
 interface FavoriteButtonProps {
   isFavorite: boolean
@@ -38,9 +38,9 @@ export function FavoriteButton({
         className,
       )}
       style={{
-        color: isFavorite ? '#eab308' : '#5a6a80',
-        borderColor: isFavorite ? '#eab30850' : '#1e2638',
-        background: isFavorite ? '#eab30815' : 'transparent',
+        color: isFavorite ? 'var(--favorite)' : 'var(--muted-foreground)',
+        borderColor: isFavorite ? alpha('var(--favorite)', 31) : 'var(--border)',
+        background: isFavorite ? alpha('var(--favorite)', 8) : 'transparent',
       }}
       aria-pressed={isFavorite}
       aria-label={isFavorite ? removeLabel : addLabel}
@@ -48,7 +48,7 @@ export function FavoriteButton({
     >
       <Star
         size={iconSize}
-        fill={isFavorite ? '#eab308' : 'none'}
+        fill={isFavorite ? 'var(--favorite)' : 'none'}
         className="transition-transform duration-200 hover:scale-110"
       />
       {showLabel && (

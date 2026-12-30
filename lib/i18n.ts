@@ -18,6 +18,10 @@ export const translations = {
       en: 'English',
       es: 'Spanish',
     },
+    theme: {
+      toLight: 'Switch to light theme',
+      toDark: 'Switch to dark theme',
+    },
     notFound: {
       title: 'Page not found',
       description:
@@ -45,6 +49,12 @@ export const translations = {
     },
     filter: {
       all: 'All codes',
+      advanced: 'Advanced filters',
+      method: 'Method',
+      anyMethod: 'Any method',
+      clear: 'Clear filters',
+      results: (n: number) => `${n} matching code${n !== 1 ? 's' : ''}`,
+      empty: 'No status codes match these filters',
     },
     search: {
       placeholder: 'Search by code, name, or keyword...',
@@ -56,9 +66,24 @@ export const translations = {
     grid: {
       codes: (n: number) => `${n} codes`,
     },
+    exportData: {
+      label: 'Export data',
+      download: (format: string) => `Download all status codes as ${format}`,
+    },
     footer: {
       label: 'HTTP Codes — Interactive Reference',
       rfc: 'Based on RFC 7231, RFC 7232, RFC 7233, RFC 7235',
+    },
+    properties: {
+      methods: 'Common methods',
+      cacheable: 'Cacheable',
+      notCacheable: 'Not cacheable',
+      cacheableHint: 'Caches may store it by default, without explicit freshness headers (RFC 9110)',
+      notCacheableHint: 'Not stored by default; may require explicit Cache-Control or Expires headers',
+      idempotent: 'Idempotent',
+      notIdempotent: 'Not always idempotent',
+      idempotentHint: 'Every method that commonly returns it is idempotent, so the request is safe to retry',
+      notIdempotentHint: 'Some methods that commonly return it are not idempotent (e.g. POST, PATCH)',
     },
     detail: {
       allCodes: 'All Codes',
@@ -178,6 +203,10 @@ export const translations = {
       en: 'Inglés',
       es: 'Español',
     },
+    theme: {
+      toLight: 'Cambiar a tema claro',
+      toDark: 'Cambiar a tema oscuro',
+    },
     notFound: {
       title: 'Página no encontrada',
       description:
@@ -205,6 +234,12 @@ export const translations = {
     },
     filter: {
       all: 'Todos los códigos',
+      advanced: 'Filtros avanzados',
+      method: 'Método',
+      anyMethod: 'Cualquier método',
+      clear: 'Limpiar filtros',
+      results: (n: number) => `${n} código${n !== 1 ? 's' : ''} coincidente${n !== 1 ? 's' : ''}`,
+      empty: 'Ningún código coincide con estos filtros',
     },
     search: {
       placeholder: 'Buscar por código, nombre o palabra clave...',
@@ -216,9 +251,24 @@ export const translations = {
     grid: {
       codes: (n: number) => `${n} códigos`,
     },
+    exportData: {
+      label: 'Exportar datos',
+      download: (format: string) => `Descargar todos los códigos de estado en ${format}`,
+    },
     footer: {
       label: 'HTTP Códigos — Referencia Interactiva',
       rfc: 'Basado en RFC 7231, RFC 7232, RFC 7233, RFC 7235',
+    },
+    properties: {
+      methods: 'Métodos comunes',
+      cacheable: 'Cacheable',
+      notCacheable: 'No cacheable',
+      cacheableHint: 'Las cachés pueden almacenarlo por defecto, sin cabeceras de vigencia explícitas (RFC 9110)',
+      notCacheableHint: 'No se almacena por defecto; puede requerir cabeceras Cache-Control o Expires explícitas',
+      idempotent: 'Idempotente',
+      notIdempotent: 'No siempre idempotente',
+      idempotentHint: 'Todos los métodos que suelen devolverlo son idempotentes, así que se puede reintentar la petición',
+      notIdempotentHint: 'Algunos métodos que suelen devolverlo no son idempotentes (p. ej. POST, PATCH)',
     },
     detail: {
       allCodes: 'Todos los Códigos',

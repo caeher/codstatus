@@ -8,19 +8,26 @@ import { ArrowRight } from 'lucide-react'
 import { useFavorites } from '@/lib/favorites-context'
 import { useTranslation } from '@/lib/i18n'
 import { FavoriteButton } from '@/components/favorite-button'
+import { Highlight } from '@/components/highlight'
+import { getMatchExcerpt } from '@/lib/search'
+import { alpha } from '@/lib/utils'
 
 interface StatusCardProps {
   status: HttpStatusCode
   color: string
   index?: number
+  /** Active search text to highlight */
+  query?: string
 }
 
-export function StatusCard({ status, color, index = 0 }: StatusCardProps) {
+export function StatusCard({ status, color, index = 0, query = '' }: StatusCardProps) {
   const { lang } = useLanguage()
   const t = useTranslation(lang)
   const { isFavorite, toggleFavorite } = useFavorites()
 
   const isFav = isFavorite(status.code)
+  // Cards omit the description, so show the part that made the card match
+  const excerpt = getMatchExcerpt(status.description, query)
 
   return (
     <article
@@ -30,21 +37,21 @@ export function StatusCard({ status, color, index = 0 }: StatusCardProps) {
       <div
         className="h-full rounded-xl border bg-card p-5 transition-all duration-200 hover:scale-[1.02] hover:-translate-y-0.5"
         style={{
-          borderColor: '#1e2638',
+          borderColor: 'var(--border)',
         }}
         onMouseEnter={(e) => {
-          ;(e.currentTarget as HTMLDivElement).style.borderColor = `${color}50`
-          ;(e.currentTarget as HTMLDivElement).style.boxShadow = `0 0 24px -4px ${color}20`
+          ;(e.currentTarget as HTMLDivElement).style.borderColor = alpha(color, 31)
+          ;(e.currentTarget as HTMLDivElement).style.boxShadow = `0 0 24px -4px ${alpha(color, 13)}`
         }}
         onMouseLeave={(e) => {
-          ;(e.currentTarget as HTMLDivElement).style.borderColor = '#1e2638'
+          ;(e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border)'
           ;(e.currentTarget as HTMLDivElement).style.boxShadow = 'none'
         }}
       >
         <div className="flex items-start justify-between mb-3">
           <div
             className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold font-mono"
-            style={{ background: `${color}15`, color, border: `1px solid ${color}30` }}
+            style={{ background: alpha(color, 8), color, border: `1px solid ${alpha(color, 19)}` }}
             aria-hidden="true"
           >
             {ANIMATION_TYPE_ICONS[status.animationType]}
@@ -59,7 +66,7 @@ export function StatusCard({ status, color, index = 0 }: StatusCardProps) {
             />
             <span
               className="text-xs font-mono px-2 py-0.5 rounded-full border"
-              style={{ color, borderColor: `${color}30`, background: `${color}10` }}
+              style={{ color, borderColor: alpha(color, 19), background: alpha(color, 6) }}
             >
               {status.family}
             </span>
@@ -72,14 +79,22 @@ export function StatusCard({ status, color, index = 0 }: StatusCardProps) {
               className="text-3xl font-bold font-mono tracking-tight leading-none mb-1"
               style={{ color }}
             >
-              {status.code}
+              <Highlight text={String(status.code)} query={query} />
             </div>
-            <div className="text-sm font-semibold text-foreground">{status.name}</div>
+            <div className="text-sm font-semibold text-foreground">
+              <Highlight text={status.name} query={query} />
+            </div>
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-            {status.tagline}
+            <Highlight text={status.tagline} query={query} />
           </p>
+
+          {excerpt && (
+            <p className="text-xs text-muted-foreground leading-relaxed mb-4 pl-2 border-l-2 border-border">
+              <Highlight text={excerpt} query={query} />
+            </p>
+          )}
 
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-wide">
@@ -88,7 +103,7 @@ export function StatusCard({ status, color, index = 0 }: StatusCardProps) {
             <ArrowRight
               size={14}
               className="text-muted-foreground group-hover:translate-x-1 transition-transform"
-              style={{ color: `${color}80` }}
+              style={{ color: alpha(color, 50) }}
             />
           </div>
         </Link>

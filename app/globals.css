@@ -2,7 +2,8 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@custom-variant dark (&:is(.dark *));
+/* Dark is the default theme: it applies unless <html> has the `light` class */
+@custom-variant dark (&:is(:root:not(.light) *));
 
 @theme inline {
   --color-background: var(--background);
@@ -30,6 +31,8 @@
   --color-status-3xx: var(--status-3xx);
   --color-status-4xx: var(--status-4xx);
   --color-status-5xx: var(--status-5xx);
+  --color-favorite: var(--favorite);
+  --color-method-patch: var(--method-patch);
 
   --font-sans: 'Space Grotesk', 'Space Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
@@ -41,9 +44,13 @@
   --radius-2xl: calc(var(--radius) * 2);
 }
 
-/* Override shadcn nova light defaults + force dark palette in :root */
+/*
+ * Dark palette: default theme. Terminal windows (.terminal) keep it in both
+ * themes, so code samples always render on a dark surface.
+ */
 :root,
-:root:not(.light) {
+:root:not(.light),
+.terminal {
   color-scheme: dark;
   --lightningcss-light: ;
   --lightningcss-dark: initial;
@@ -78,6 +85,60 @@
   --status-3xx: #f59e0b;
   --status-4xx: #f97316;
   --status-5xx: #ef4444;
+
+  --favorite: #eab308;
+  --code-comment: #3a4a5e;
+
+  /* HTTP method colors not covered by the palette above */
+  --method-patch: #a78bfa;
+  --method-head: #38bdf8;
+  --method-neutral: #94a3b8;
+  --method-propfind: #06b6d4;
+  --method-proppatch: #14b8a6;
+  --method-copy: #84cc16;
+}
+
+/* Light palette: accents are darkened to stay readable on light surfaces */
+:root.light {
+  color-scheme: light;
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+
+  --background: #f7f9fc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #2f62cc;
+  --primary-foreground: #ffffff;
+  --secondary: #eaeff7;
+  --secondary-foreground: #475569;
+  --muted: #eaeff7;
+  --muted-foreground: #55637a;
+  --accent: #e1e8f3;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+
+  --border: #d5ddea;
+  --input: #d5ddea;
+  --ring: #2f62cc;
+
+  --status-1xx: #5b47d6;
+  --status-2xx: #15803d;
+  --status-3xx: #b45309;
+  --status-4xx: #c2410c;
+  --status-5xx: #dc2626;
+
+  --favorite: #a16207;
+
+  --method-patch: #7c3aed;
+  --method-head: #0369a1;
+  --method-neutral: #475569;
+  --method-propfind: #0e7490;
+  --method-proppatch: #0f766e;
+  --method-copy: #4d7c0f;
 }
 
 @layer base {

@@ -5,6 +5,7 @@ import './globals.css'
 import { LanguageProvider } from '@/lib/language-context'
 import { FavoritesProvider } from '@/lib/favorites-context'
 import { rootMetadata } from '@/lib/metadata'
+import { THEME_COLORS, THEME_INIT_SCRIPT } from '@/lib/theme'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -20,15 +21,22 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata = rootMetadata
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#090b10',
+  colorScheme: 'dark light',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
+  ],
 }
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="bg-background">
+    // The inline script adds the theme class before hydration
+    <html lang="en" className="bg-background" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className={`${spaceGrotesk.className} ${jetbrainsMono.variable} antialiased`}>
         <LanguageProvider>
           <FavoritesProvider>

@@ -40,15 +40,15 @@ function HighlightedLine({
     <span
       dangerouslySetInnerHTML={{
         __html: highlighted
-          .replace(/<kw>/g, '<span style="color:#7c6af7">')
+          .replace(/<kw>/g, '<span style="color:var(--status-1xx)">')
           .replace(/<\/kw>/g, '</span>')
-          .replace(/<bool>/g, '<span style="color:#7c6af7">')
+          .replace(/<bool>/g, '<span style="color:var(--status-1xx)">')
           .replace(/<\/bool>/g, '</span>')
-          .replace(/<str>/g, '<span style="color:#22c55e">')
+          .replace(/<str>/g, '<span style="color:var(--status-2xx)">')
           .replace(/<\/str>/g, '</span>')
-          .replace(/<tmpl>/g, '<span style="color:#22c55e">')
+          .replace(/<tmpl>/g, '<span style="color:var(--status-2xx)">')
           .replace(/<\/tmpl>/g, '</span>')
-          .replace(/<cmt>/g, '<span style="color:#3a4a5e">')
+          .replace(/<cmt>/g, '<span style="color:var(--code-comment)">')
           .replace(/<\/cmt>/g, '</span>'),
       }}
     />
@@ -122,9 +122,9 @@ ${options}
       badge={ex.typescript}
       badgeColor={color}
     >
-      <div className="overflow-x-auto bg-[#090b10]">
+      <div className="overflow-x-auto bg-background">
         <pre className="code-block p-4 text-xs leading-relaxed">
-          <code className="text-[#e8ecf4]">
+          <code className="text-foreground">
             {code.split('\n').map((line, i) => (
               <div key={i}>
                 <HighlightedLine line={line} statusCode={status.code} color={color} />

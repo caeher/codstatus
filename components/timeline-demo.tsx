@@ -4,6 +4,7 @@ import { Play } from 'lucide-react'
 import { type HttpStatusCode } from '@/lib/http-status-data'
 import { useTranslation } from '@/lib/i18n'
 import { useLanguage } from '@/lib/language-context'
+import { alpha } from '@/lib/utils'
 
 interface TimelineDemoProps {
   status: HttpStatusCode
@@ -112,9 +113,9 @@ export function TimelineDemo({ status, color }: TimelineDemoProps) {
               <div
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold z-10"
                 style={{
-                  background: step.isKey ? `${color}20` : '#161b26',
-                  color: step.isKey ? color : '#5a6a80',
-                  border: `1px solid ${step.isKey ? color + '40' : '#1e2638'}`,
+                  background: step.isKey ? alpha(color, 13) : 'var(--muted)',
+                  color: step.isKey ? color : 'var(--muted-foreground)',
+                  border: `1px solid ${step.isKey ? alpha(color, 25) : 'var(--border)'}`,
                 }}
               >
                 {i + 1}
@@ -122,14 +123,14 @@ export function TimelineDemo({ status, color }: TimelineDemoProps) {
               {i < steps.length - 1 && (
                 <div
                   className="w-px flex-1 min-h-4 mt-1"
-                  style={{ background: '#1e2638' }}
+                  style={{ background: 'var(--border)' }}
                 />
               )}
             </div>
             <div className="pt-1 pb-2">
               <div
                 className="text-xs font-semibold mb-0.5"
-                style={{ color: step.isKey ? color : '#e8ecf4' }}
+                style={{ color: step.isKey ? color : 'var(--foreground)' }}
               >
                 {step.label}
               </div>
@@ -140,9 +141,9 @@ export function TimelineDemo({ status, color }: TimelineDemoProps) {
                 <code
                   className="text-[10px] font-mono px-2 py-0.5 rounded mt-1.5 inline-block"
                   style={{
-                    background: `${color}10`,
+                    background: alpha(color, 6),
                     color,
-                    border: `1px solid ${color}20`,
+                    border: `1px solid ${alpha(color, 13)}`,
                   }}
                 >
                   {step.code}

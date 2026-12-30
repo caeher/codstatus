@@ -17,20 +17,34 @@ export const ALLOWED_HTTP_METHODS = [
 
 export type AllowedHttpMethod = (typeof ALLOWED_HTTP_METHODS)[number]
 
+/** Idempotent methods per RFC 9110 §9.2.2 and RFC 4918 (WebDAV) */
+export const IDEMPOTENT_HTTP_METHODS: ReadonlySet<AllowedHttpMethod> = new Set<AllowedHttpMethod>([
+  'GET',
+  'HEAD',
+  'PUT',
+  'DELETE',
+  'OPTIONS',
+  'TRACE',
+  'PROPFIND',
+  'PROPPATCH',
+  'COPY',
+])
+
+/** Theme-aware colors, defined in app/globals.css */
 export const METHOD_COLORS: Record<string, string> = {
-  GET: '#5b8dee',
-  POST: '#22c55e',
-  PUT: '#f59e0b',
-  PATCH: '#a78bfa',
-  DELETE: '#ef4444',
-  HEAD: '#38bdf8',
-  OPTIONS: '#94a3b8',
-  TRACE: '#64748b',
-  CONNECT: '#64748b',
-  PROPFIND: '#06b6d4',
-  PROPPATCH: '#14b8a6',
-  COPY: '#84cc16',
-  BREW: '#f97316',
+  GET: 'var(--primary)',
+  POST: 'var(--status-2xx)',
+  PUT: 'var(--status-3xx)',
+  PATCH: 'var(--method-patch)',
+  DELETE: 'var(--status-5xx)',
+  HEAD: 'var(--method-head)',
+  OPTIONS: 'var(--method-neutral)',
+  TRACE: 'var(--method-neutral)',
+  CONNECT: 'var(--method-neutral)',
+  PROPFIND: 'var(--method-propfind)',
+  PROPPATCH: 'var(--method-proppatch)',
+  COPY: 'var(--method-copy)',
+  BREW: 'var(--status-4xx)',
 }
 
 export const FAMILY_ICONS: Record<string, string> = {

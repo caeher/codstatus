@@ -29,7 +29,7 @@ export function CurlExample({ status, color }: CurlExampleProps) {
 
   return (
     <TerminalWindow title={ex.terminal} badge={ex.bash} badgeColor={color}>
-      <div className="overflow-x-auto bg-[#090b10]">
+      <div className="overflow-x-auto bg-background">
         <pre className="code-block p-4 text-xs leading-relaxed">
           <code>
             {lines.map((line, i) => {
@@ -44,15 +44,15 @@ export function CurlExample({ status, color }: CurlExampleProps) {
                       <span style={{ color }} className="font-semibold">
                         curl
                       </span>
-                      <span className="text-[#7c6af7]"> -X</span>
-                      <span className="text-[#f59e0b]"> {method}</span>
+                      <span className="text-status-1xx"> -X</span>
+                      <span className="text-status-3xx"> {method}</span>
                       <span className="text-muted-foreground"> \</span>
                     </>
                   )}
                   {isUrl && (
                     <>
                       <span className="text-muted-foreground">{'  '}</span>
-                      <span className="text-[#22c55e]">
+                      <span className="text-status-2xx">
                         {line.trim().replace(' \\', '')}
                       </span>
                       {line.includes('\\') && (
@@ -63,8 +63,8 @@ export function CurlExample({ status, color }: CurlExampleProps) {
                   {isHeader && (
                     <>
                       <span className="text-muted-foreground">{'  '}</span>
-                      <span className="text-[#7c6af7]">-H</span>
-                      <span className="text-[#22c55e]">
+                      <span className="text-status-1xx">-H</span>
+                      <span className="text-status-2xx">
                         {' '}
                         {line.trim().replace('-H ', '').replace(' \\', '')}
                       </span>
@@ -76,8 +76,8 @@ export function CurlExample({ status, color }: CurlExampleProps) {
                   {isData && (
                     <>
                       <span className="text-muted-foreground">{'  '}</span>
-                      <span className="text-[#7c6af7]">-d</span>
-                      <span className="text-[#a78bfa]">
+                      <span className="text-status-1xx">-d</span>
+                      <span className="text-method-patch">
                         {' '}
                         {line.trim().replace('-d ', '')}
                       </span>

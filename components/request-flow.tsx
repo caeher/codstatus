@@ -5,6 +5,7 @@ import { type HttpStatusCode } from '@/lib/http-status-data'
 import { METHOD_COLORS } from '@/lib/constants'
 import { useTranslation } from '@/lib/i18n'
 import { useLanguage } from '@/lib/language-context'
+import { alpha } from '@/lib/utils'
 
 interface RequestFlowProps {
   status: HttpStatusCode
@@ -78,8 +79,8 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
     return () => clearInterval(id)
   }, [animState])
 
-  const statusColor = isError ? '#ef4444' : isRedirect ? '#f59e0b' : isInfo ? '#7c6af7' : '#22c55e'
-  const mc = METHOD_COLORS[status.requestExample.method] ?? '#a0aec0'
+  const statusColor = isError ? 'var(--status-5xx)' : isRedirect ? 'var(--status-3xx)' : isInfo ? 'var(--status-1xx)' : 'var(--status-2xx)'
+  const mc = METHOD_COLORS[status.requestExample.method] ?? 'var(--secondary-foreground)'
 
   const doneMessage = isError
     ? rf.error(status.name)
@@ -109,8 +110,8 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
         <div
           className="flex-shrink-0 w-24 h-16 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all duration-300"
           style={{
-            borderColor: animState === 'done' ? (isError ? '#ef444440' : '#22c55e40') : '#1e2638',
-            background: animState === 'done' ? (isError ? '#ef44440a' : '#22c55e0a') : '#0f1218',
+            borderColor: animState === 'done' ? (isError ? alpha('var(--status-5xx)', 25) : alpha('var(--status-2xx)', 25)) : 'var(--border)',
+            background: animState === 'done' ? (isError ? alpha('var(--status-5xx)', 4) : alpha('var(--status-2xx)', 4)) : 'var(--card)',
           }}
         >
           <div className="text-2xl select-none" aria-hidden="true">💻</div>
@@ -128,7 +129,7 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
             >
               <div
                 className="text-[10px] font-mono px-2 py-0.5 rounded-full border whitespace-nowrap flex items-center gap-1"
-                style={{ borderColor: `${mc}50`, color: mc, background: `${mc}15` }}
+                style={{ borderColor: alpha(mc, 31), color: mc, background: alpha(mc, 8) }}
               >
                 <span style={{ color: mc }}>{status.requestExample.method}</span>
                 <span className="text-muted-foreground truncate max-w-[80px]">{status.requestExample.path}</span>
@@ -146,7 +147,7 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
             >
               <div
                 className="text-[10px] font-mono px-2 py-0.5 rounded-full border whitespace-nowrap"
-                style={{ borderColor: `${statusColor}50`, color: statusColor, background: `${statusColor}15` }}
+                style={{ borderColor: alpha(statusColor, 31), color: statusColor, background: alpha(statusColor, 8) }}
               >
                 {status.code} {status.name}
               </div>
@@ -157,8 +158,8 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
         <div
           className="flex-shrink-0 w-24 h-16 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all duration-300"
           style={{
-            borderColor: animState === 'processing' ? `${statusColor}60` : animState === 'done' ? (isError ? '#ef444440' : '#22c55e40') : '#1e2638',
-            background: animState === 'processing' ? `${statusColor}08` : '#0f1218',
+            borderColor: animState === 'processing' ? alpha(statusColor, 38) : animState === 'done' ? (isError ? alpha('var(--status-5xx)', 25) : alpha('var(--status-2xx)', 25)) : 'var(--border)',
+            background: animState === 'processing' ? alpha(statusColor, 3) : 'var(--card)',
           }}
         >
           {animState === 'processing' ? (
@@ -180,7 +181,7 @@ export function RequestFlow({ status, color }: RequestFlowProps) {
       <div className="flex items-center gap-3 pt-1 border-t border-border">
         <div
           className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-mono font-semibold"
-          style={{ background: `${statusColor}15`, color: statusColor, border: `1px solid ${statusColor}30` }}
+          style={{ background: alpha(statusColor, 8), color: statusColor, border: `1px solid ${alpha(statusColor, 19)}` }}
         >
           <span
             className="inline-block w-2 h-2 rounded-full"

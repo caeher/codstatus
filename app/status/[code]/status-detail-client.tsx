@@ -13,6 +13,8 @@ import {
 import { useTranslation } from '@/lib/i18n'
 import { useLanguage } from '@/lib/language-context'
 import { LanguageSwitcher } from '@/components/language-switcher'
+import { StatusProperties } from '@/components/status-properties'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { RequestFlow } from '@/components/request-flow'
 import { HttpExample, HttpResponse } from '@/components/code-block'
 import { FetchCodeExample } from '@/components/fetch-code-example'
@@ -33,6 +35,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { useFavorites } from '@/lib/favorites-context'
+import { alpha } from '@/lib/utils'
 
 interface StatusDetailClientProps {
   status: HttpStatusCode
@@ -98,8 +101,8 @@ export function StatusDetailClient({
               <ChevronLeft size={15} />
               <span className="hidden sm:inline">{t.detail.allCodes}</span>
             </Link>
-            <div className="w-px h-4 bg-border" />
-            <span className="text-xs text-muted-foreground font-mono">{status.family}</span>
+            <div className="hidden sm:block w-px h-4 bg-border" />
+            <span className="hidden sm:inline text-xs text-muted-foreground font-mono">{status.family}</span>
             <div className="w-px h-4 bg-border" />
             <span className="text-sm font-semibold font-mono" style={{ color }}>
               {status.code}
@@ -125,6 +128,7 @@ export function StatusDetailClient({
                 <ArrowRight size={11} />
               </button>
             )}
+            <ThemeToggle />
             <LanguageSwitcher />
           </div>
         </div>
@@ -155,8 +159,8 @@ export function StatusDetailClient({
                         className="flex items-center gap-2 px-2 py-1 rounded-md text-xs transition-all"
                         style={
                           c.code === status.code
-                            ? { background: `${famColor}15`, color: famColor, fontWeight: 600 }
-                            : { color: '#5a6a80' }
+                            ? { background: alpha(famColor, 8), color: famColor, fontWeight: 600 }
+                            : { color: 'var(--muted-foreground)' }
                         }
                       >
                         <span className="font-mono">{c.code}</span>
@@ -173,7 +177,7 @@ export function StatusDetailClient({
         <main className="flex-1 min-w-0 space-y-6">
           <div
             className="rounded-2xl border p-6 relative overflow-hidden"
-            style={{ borderColor: `${color}30`, background: `${color}06` }}
+            style={{ borderColor: alpha(color, 19), background: alpha(color, 2) }}
           >
             <div
               className="absolute -right-4 -top-4 text-[120px] font-bold font-mono select-none pointer-events-none opacity-[0.04]"
@@ -186,13 +190,13 @@ export function StatusDetailClient({
               <div className="flex flex-wrap items-center gap-2 mb-4">
                 <span
                   className="text-[10px] font-mono px-2 py-0.5 rounded-full border font-semibold uppercase tracking-wider"
-                  style={{ color, borderColor: `${color}40`, background: `${color}12` }}
+                  style={{ color, borderColor: alpha(color, 25), background: alpha(color, 7) }}
                 >
                   {familyMeta.id} {familyMeta.label}
                 </span>
                 <span
                   className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full border"
-                  style={{ color: '#a0aec0', borderColor: '#1e2638' }}
+                  style={{ color: 'var(--secondary-foreground)', borderColor: 'var(--border)' }}
                 >
                   {TYPE_ICONS[status.animationType]}
                   {t.detail.typeLabels[status.animationType as keyof typeof t.detail.typeLabels]}
@@ -225,11 +229,13 @@ export function StatusDetailClient({
 
               <div
                 className="inline-flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg border"
-                style={{ borderColor: '#1e2638', color: '#5a6a80' }}
+                style={{ borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}
               >
                 <Code2 size={11} />
                 {t.detail.useCase} {status.useCase}
               </div>
+
+              <StatusProperties status={status} />
             </div>
           </div>
 
@@ -250,7 +256,7 @@ export function StatusDetailClient({
                 style={
                   activeTab === tab.id
                     ? { color, borderBottom: `2px solid ${color}` }
-                    : { color: '#5a6a80' }
+                    : { color: 'var(--muted-foreground)' }
                 }
               >
                 {tab.icon}
@@ -277,12 +283,12 @@ export function StatusDetailClient({
 
                 <div
                   className="rounded-xl border p-5"
-                  style={{ borderColor: `${color}25`, background: `${color}05` }}
+                  style={{ borderColor: alpha(color, 15), background: alpha(color, 2) }}
                 >
                   <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                     <span
                       className="w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold"
-                      style={{ background: `${color}20`, color }}
+                      style={{ background: alpha(color, 13), color }}
                     >
                       ▶
                     </span>
@@ -389,7 +395,7 @@ export function StatusDetailClient({
                       >
                         <span
                           className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5"
-                          style={{ background: `${color}15`, color }}
+                          style={{ background: alpha(color, 8), color }}
                         >
                           {i + 1}
                         </span>
@@ -401,7 +407,7 @@ export function StatusDetailClient({
 
                 <div
                   className="rounded-xl border p-5"
-                  style={{ borderColor: `${color}25`, background: `${color}05` }}
+                  style={{ borderColor: alpha(color, 15), background: alpha(color, 2) }}
                 >
                   <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                     <Lightbulb size={14} style={{ color }} />
@@ -412,7 +418,7 @@ export function StatusDetailClient({
                       <span
                         key={i}
                         className="text-xs px-3 py-1.5 rounded-lg border font-mono"
-                        style={{ color, borderColor: `${color}30`, background: `${color}10` }}
+                        style={{ color, borderColor: alpha(color, 19), background: alpha(color, 6) }}
                       >
                         {uc.trim()}
                       </span>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/lib/utils'
+import { alpha, cn } from '@/lib/utils'
 
 interface TerminalWindowProps {
   title?: string
@@ -16,7 +16,7 @@ export function TerminalWindow({
   title,
   badge,
   badgeColor,
-  headerBg = '#0f1218',
+  headerBg = 'var(--card)',
   borderColor,
   actions,
   children,
@@ -24,7 +24,7 @@ export function TerminalWindow({
 }: TerminalWindowProps) {
   return (
     <div
-      className={cn('rounded-xl border border-border overflow-hidden', className)}
+      className={cn('terminal rounded-xl border border-border bg-background text-foreground overflow-hidden', className)}
       style={borderColor ? { borderColor } : undefined}
     >
       <div
@@ -33,9 +33,9 @@ export function TerminalWindow({
       >
         <div className="flex items-center gap-2 min-w-0">
           <div className="flex gap-1.5 flex-shrink-0" aria-hidden="true">
-            <div className="w-3 h-3 rounded-full bg-[#ef4444]/60" />
-            <div className="w-3 h-3 rounded-full bg-[#f59e0b]/60" />
-            <div className="w-3 h-3 rounded-full bg-[#22c55e]/60" />
+            <div className="w-3 h-3 rounded-full bg-status-5xx/60" />
+            <div className="w-3 h-3 rounded-full bg-status-3xx/60" />
+            <div className="w-3 h-3 rounded-full bg-status-2xx/60" />
           </div>
           {title && (
             <span className="text-xs text-muted-foreground font-mono ml-2 truncate">
@@ -51,10 +51,10 @@ export function TerminalWindow({
                 badgeColor
                   ? {
                       color: badgeColor,
-                      borderColor: `${badgeColor}40`,
-                      background: `${badgeColor}10`,
+                      borderColor: alpha(badgeColor, 25),
+                      background: alpha(badgeColor, 6),
                     }
-                  : { color: '#5a6a80', borderColor: '#1e2638' }
+                  : { color: 'var(--muted-foreground)', borderColor: 'var(--border)' }
               }
             >
               {badge}

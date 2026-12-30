@@ -3,6 +3,7 @@
 import { useLanguage } from '@/lib/language-context'
 import type { Lang } from '@/lib/i18n'
 import { useTranslation } from '@/lib/i18n'
+import { alpha } from '@/lib/utils'
 
 export function LanguageSwitcher() {
   const { lang, setLang } = useLanguage()
@@ -19,8 +20,8 @@ export function LanguageSwitcher() {
         className="px-2.5 py-1 transition-colors"
         style={
           isActive
-            ? { background: '#5b8dee18', color: '#5b8dee' }
-            : { color: '#5a6a80' }
+            ? { background: alpha('var(--primary)', 9), color: 'var(--primary)' }
+            : { color: 'var(--muted-foreground)' }
         }
       >
         {target.toUpperCase()}
@@ -31,12 +32,12 @@ export function LanguageSwitcher() {
   return (
     <div
       className="flex items-center rounded-lg border overflow-hidden text-xs font-mono"
-      style={{ borderColor: '#1e2638' }}
+      style={{ borderColor: 'var(--border)' }}
       role="group"
       aria-label={t.language.groupLabel}
     >
       {renderButton('en', t.language.en)}
-      <div style={{ width: 1, height: 14, background: '#1e2638' }} aria-hidden="true" />
+      <div style={{ width: 1, height: 14, background: 'var(--border)' }} aria-hidden="true" />
       {renderButton('es', t.language.es)}
     </div>
   )

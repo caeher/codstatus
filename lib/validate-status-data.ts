@@ -128,6 +128,24 @@ export function validateStatusData(): ValidationIssue[] {
       }
     }
 
+    if (status.methods.length === 0) {
+      issues.push({
+        id: `methods-empty-${status.code}`,
+        severity: 'error',
+        code: status.code,
+        field: 'methods',
+        message: `Code ${status.code} must list at least one applicable method`,
+      })
+    } else if (method && !(status.methods as readonly string[]).includes(method)) {
+      issues.push({
+        id: `methods-example-${status.code}`,
+        severity: 'error',
+        code: status.code,
+        field: 'methods',
+        message: `Code ${status.code} example uses ${method}, which is not in its methods list`,
+      })
+    }
+
     if (!status.responseExample) {
       issues.push({
         id: `missing-${status.code}-response`,
