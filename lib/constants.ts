@@ -66,4 +66,4 @@ export const ANIMATION_TYPE_ICONS: Record<string, string> = {
 export const DEMO_API_BASE = 'https://api.example.com'
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://caeher.github.io/codstatus'
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://caeher.github.io/codstatus'
